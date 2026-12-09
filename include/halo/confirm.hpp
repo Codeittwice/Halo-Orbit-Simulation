@@ -24,7 +24,7 @@ struct ConfirmConfig {
     double n_periods = 1000;          // length of the run in periods of the slowest mode
     double steps_per_period = 400;    // Gauss-Legendre steps per period of the FASTEST mode
     int samples_per_period = 32;      // recorded samples per period of the fastest mode
-    double bounded_factor = 100;      // stable if max deviation < bounded_factor * delta ... see below
+    double growth_allowed = 2.0;      // bounded if the late-time amplitude is at most this multiple of the early amplitude
     double diverge_dev = 0.05;        // stop (diverged) once max(|dr|, |dtheta|) exceeds this
     double freq_window = 0.03;        // FFT peak searched within +-3 % of the Jacobian frequency
     double peak_to_median = 20.0;     // a peak counts as real if it exceeds the median by this factor
@@ -36,7 +36,7 @@ inline ConfirmConfig confirm_config_from_json(const nlohmann::json& j) {
     c.n_periods = j.value("n_periods", c.n_periods);
     c.steps_per_period = j.value("steps_per_period", c.steps_per_period);
     c.samples_per_period = j.value("samples_per_period", c.samples_per_period);
-    c.bounded_factor = j.value("bounded_factor", c.bounded_factor);
+    c.growth_allowed = j.value("growth_allowed", c.growth_allowed);
     c.diverge_dev = j.value("diverge_dev", c.diverge_dev);
     c.freq_window = j.value("freq_window", c.freq_window);
     c.peak_to_median = j.value("peak_to_median", c.peak_to_median);
@@ -45,7 +45,7 @@ inline ConfirmConfig confirm_config_from_json(const nlohmann::json& j) {
 
 struct ConfirmResult {
     double max_dr = 0, max_dtheta = 0;      // max deviations from (r0, theta0)
-    bool bounded = false;                    // ran the full time with deviations < bounded_factor * delta / min(1, omega)
+    bool bounded = false;                    // ran the full time without growth of the oscillation amplitude
     bool diverged = false;
     double lambda_end = 0;
     long steps = 0;
@@ -109,9 +109,18 @@ ConfirmResult confirm_orbit(const System<Sp, Fl>& sys, double L, const Stationar
     res.lambda_end = orbit.lambda;
     res.steps = orbit.steps;
     res.diverged = orbit.reason == StopReason::ObserverStop;
-    // The scale of a bounded oscillation is delta / omega (times g^{ii}); allow bounded_factor of it.
-    res.bounded = !res.diverged && orbit.reason == StopReason::MaxLambda &&
-                  std::max(res.max_dr, res.max_dtheta) < cc.bounded_factor * cc.delta / std::min(1.0, w_slow);
+    // Bounded = ran the full time AND the oscillation amplitude did not grow: the largest deviation in the last
+    // third of the samples is at most growth_allowed times that of the first third. (An earlier version compared
+    // with a fixed multiple of delta / omega; that is not scale-aware and gave false "unbounded" verdicts for
+    // strongly charged orbits found by the M8 scan: see validation log, M8.)
+    res.bounded = false;
+    if (!res.diverged && orbit.reason == StopReason::MaxLambda && dev_log.size() >= 9) {
+        const std::size_t third = dev_log.size() / 3;
+        double m1 = -1e300, m3 = -1e300;
+        for (std::size_t k = 0; k < third; ++k) m1 = std::max(m1, dev_log[k]);
+        for (std::size_t k = dev_log.size() - third; k < dev_log.size(); ++k) m3 = std::max(m3, dev_log[k]);
+        res.bounded = m3 <= m1 + std::log(cc.growth_allowed);
+    }
 
     if (res.diverged) {
         // Growth rate: slope of log(deviation) between the first crossings of 1e3 delta and 1e5 delta

@@ -9,7 +9,8 @@ add_executable(halo_tests
   test_halo_finder.cpp
   test_confirm.cpp
   test_force_balance.cpp
-  test_dyonic.cpp)
+  test_dyonic.cpp
+  test_scan.cpp)
 target_link_libraries(halo_tests PRIVATE halo Catch2::Catch2WithMain)
 
 include(CTest)

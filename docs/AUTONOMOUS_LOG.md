@@ -22,6 +22,7 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 | M2 dual numbers | done, user-reviewed | m2-dual | |
 | M3 integrators | done, user-reviewed | m3-integrators | VS + release preset added |
 | M4 effective potential | done (reviewed by agent, mutation-tested, 69 tests) | m4-potential | awaiting user look; not blocking |
+| M6 confirm / M6b balance / M6c dyonic / M7 Li control / M8 scan | done (see log sections); M8 novelty UNRESOLVED | m6-confirm .. m8-scan | |
 | M5 halo finder | done (reviewed, 10+2 mutations killed, 78 tests); Fig 4b literal NOT reproduced, halo family found at L < 0.94 | m5-halo | gate: conventions.md open |
 | M6 / M6b / M6c | not started | | M6b gate: Lorentz sign; M6c gate: dyonic potential |
 | M7 Li control | not started | | |
@@ -42,6 +43,9 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 - Kovar Fig. 7 qualitative layout (theta=1.1, a2=0.4) cannot be signed off before conventions.md.
 
 - 🔒 Dyonic potential/Delta (M6c): implemented literally from PLAN; please compare. Design finding: halo_finder only searches theta <= pi/2 (mirror symmetry), which the dyonic field breaks; a real fix is a small core edit (theta_max in SearchConfig) that I did NOT make because M6c is defined as "no core edits". Say yes if you want it.
+
+- M8 results are candidates only: 14 of the 17 checked novelty examples fail dynamic confirmation or force balance (two causes, see validation_log M8). Decision needed from you: (1) accept a smaller/other confirmation criterion? (I did NOT tune it further), (2) whether to tighten `equatorial_tol` or the finder for flat large-r potentials, (3) whether the stage-1 ranges should be cut (runtime was only ~4.5 min).
+- M9 (r<0 sheet): not started, optional per plan, needs your yes. M10 (ML) needs pip installs: not started, needs your yes.
 
 ## Issues that arose
 - M4: reviewer found NaN->derivative-0 bug in forbidden cells (fixed + tested). A test input (r=8 for a=0.9 retrograde, inside the ISCO) was wrong, not the code.
@@ -70,3 +74,7 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 
 ### M6c (finished, branch m6c-dyonic)
 - dyonic_kn.hpp, kn_dyonic.hpp, registry lines, tests (92 total). Core diff empty. a=0, P=0.6, qt=-1: stable halos with E<1 found and dynamically confirmed (L in [-5,-3.4]).
+
+### M7, M8 (finished, branches m7-li-control, m8-scan)
+- M7: 1025 (qt, L) points at a=Q=0.5 outside the horizon: no stable halo, as expected.
+- M8: scan.hpp, apps/scan (stage 1, time, refine, novelty), regions plots, gallery; 100k points in 271 s; 3584 with a stable halo; novelty candidates mostly fail the automatic re-check (unresolved). 95 tests.

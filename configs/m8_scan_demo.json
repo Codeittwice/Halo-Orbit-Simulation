@@ -1,0 +1,18 @@
+{
+  "_comment": "M8 demo sweep (small). Variables: a (lin to 1, then log to 10), Q (same), qt symlog (both signs), L scaled by max(1,|qt Q|,a). Real stage 1 uses n ~ 1e5 AFTER the runtime gate (see docs/AUTONOMOUS_LOG.md).",
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a": 0.5, "Q": 0.5, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": 1.0, "L": 1.0, "mu": 1.0 },
+  "search":    { "r_min": 0.3, "r_max": 20.0, "Nr": 120, "theta_min": 0.05, "Ntheta": 60 },
+  "scan":      { "scale_r": true, "outside_horizon": true },
+  "sweep": {
+    "n": 400, "seed": 1, "refine_max_pairs": 20, "novelty_examples": 3,
+    "variables": [
+      { "path": "spacetime.a",  "min": 0.0,  "max": 10.0, "scale": "linlog", "knee": 1.0 },
+      { "path": "spacetime.Q",  "min": 0.0,  "max": 10.0, "scale": "linlog", "knee": 1.0 },
+      { "path": "particle.qt",  "min": 0.01, "max": 100.0, "scale": "symlog" },
+      { "path": "particle.L",   "min": -3.0, "max": 3.0, "scale": "lin", "scale_by_charge": true }
+    ]
+  },
+  "output": { "summary": "data/m8/demo_summary.csv", "catalogue": "data/m8/demo_catalogue.csv" }
+}
