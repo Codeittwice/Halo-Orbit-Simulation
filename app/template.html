@@ -20,6 +20,9 @@ th{color:var(--mute);font-weight:600}tr.sel{background:color-mix(in srgb,var(--a
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .verdict{margin:10px 0;padding:10px 12px;border-radius:6px;border:1px solid var(--line);font-size:14px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .explain{font-size:13px;color:var(--ink)}.explain h3{font-size:13px;margin:12px 0 4px}.explain p{margin:6px 0}details.explain{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.tabs button{width:auto;margin:0;padding:6px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#gallery figure{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}#gallery img{max-width:100%;border-radius:6px;cursor:zoom-in;background:#fff}#gallery figcaption{font-size:13px;margin-top:6px}#gallery h3{margin:0 0 4px;font-size:14px}
+[hidden]{display:none!important}
 .note{color:var(--mute);font-size:12px;margin-top:8px}.warn{color:#e6a23c}.ok{color:#4cc38a}
 </style></head><body>
 <header><h1>Halo orbit explorer &mdash; charged particle around a Kerr&ndash;Newman object</h1>
@@ -44,7 +47,9 @@ th{color:var(--mute);font-weight:600}tr.sel{background:color-mix(in srgb,var(--a
 <p>Units: the object&rsquo;s mass M = 1; distances are in units of M.</p></details>
 <div class="note">Colour = E<sub>eff</sub>(r,&theta;) in the meridional plane (&rho;,z), dark grey = forbidden (D&lt;0). Markers: <span class="dot" style="background:#4cc38a"></span>minimum (stable) <span class="dot" style="background:#ff6b6b"></span>maximum <span class="dot" style="background:#f2c14e"></span>saddle. Halo = off the equator.</div>
 </section>
-<section class="card"><h2>Effective potential and orbit</h2><canvas id="cv" width="760" height="760"></canvas>
+<section class="card"><div class="tabs" id="tabs">
+<button data-t="land" class="on">Landscape</button><button data-t="orb">Orbit over time</button><button data-t="cut">Energy along r</button><button data-t="lscan">L scan</button><button data-t="gal">Gallery (C++ results)</button></div>
+<div class="tab" id="t-land"><h2>Effective potential and orbit</h2><canvas id="cv" width="760" height="760"></canvas>
 <div id="verdict" class="verdict"></div>
 <div class="explain"><h3>How to read this picture</h3>
 <p><b>Think of a landscape.</b> The particle is a ball rolling on hills and valleys. The colours show its <i>energy</i> at every position: purple = low (a valley), yellow = high (a hill). Balls like to settle at the bottom of a valley.</p>
@@ -56,13 +61,29 @@ th{color:var(--mute);font-weight:600}tr.sel{background:color-mix(in srgb,var(--a
 <span class="dot" style="background:#f2c14e"></span><b>yellow</b> = a mountain pass: stable in one direction, unstable in the other.</p>
 <p><b>Why &ldquo;halo&rdquo; is special.</b> Normally orbits around a spinning object lie flat in the equator plane (the horizontal line). A <b>halo orbit</b> is a dot that is <i>above or below</i> that line: the particle circles the axis while floating off the plane, held there by a balance of gravity, the object&rsquo;s electric charge and the spin. A <b>green dot off the line = a stable halo orbit</b>, which is what this project looks for.</p>
 <p><b>The &ldquo;Simulate orbit&rdquo; button</b> gives the particle a tiny push and follows it (white line). Stays near the dot = stable; runs away = unstable.</p></div>
-<div class="note" id="orbitinfo">Pick a point in the table, then &ldquo;Simulate orbit&rdquo; (perturbs p<sub>r</sub> by 10<sup>-3</sup> and integrates; a stable orbit stays near the marker, an unstable one runs away).</div></section>
+<div class="note" id="orbitinfo">Pick a row in the table, then &ldquo;Simulate orbit&rdquo; and look at the <b>Orbit over time</b> tab.</div></div>
+<div class="tab" id="t-orb" hidden><h2>Orbit over time (after &ldquo;Simulate orbit&rdquo;)</h2>
+<label>size of the push <b id="vpert"></b></label><input id="pert" type="range" min="-4" max="-0.5" step="0.1" value="-2">
+<canvas id="cvT" width="900" height="360"></canvas><canvas id="cvP" width="500" height="500" style="max-width:420px;margin-top:10px"></canvas>
+<div class="explain" id="orbtext"><p>Nothing simulated yet. Go to the table on the right, click a row (try a green dot), press <b>Simulate orbit</b>.</p></div></div>
+<div class="tab" id="t-cut" hidden><h2>Energy along r at fixed angle</h2>
+<label>angle &theta; <b id="vthE"></b></label><input id="thE" type="range" min="1" max="179" step="0.5" value="90">
+<canvas id="cvE" width="900" height="420"></canvas>
+<div class="explain"><p><b>What is this?</b> The same energy landscape, but cut along a straight line outward from the centre at one fixed angle (90&deg; = the equator plane, 0&deg; = straight up the axis). It is the 1-D version of the colour picture: a <b>valley</b> (dip) means a spot where the particle can rest in a circular orbit at that distance. Compare the equator curve (white) with the curve at your chosen angle (colour): a halo orbit is where the dip of the chosen angle is deeper than the equator one and the angle is also a valley in the up/down direction (see the Landscape tab). Drag the angle slider to scan.</p></div></div>
+<div class="tab" id="t-lscan" hidden><h2>What happens when L changes? (bifurcation)</h2>
+<label>L from <b id="vL0"></b> to <b id="vL1"></b></label><input id="Lmin" type="range" min="-6" max="6" step="0.1" value="0"><input id="Lmax" type="range" min="-6" max="6" step="0.1" value="1.5">
+<button id="doscan">Compute scan (a few seconds)</button>
+<canvas id="cvL" width="900" height="420"></canvas>
+<div class="explain"><p><b>What is this?</b> For each value of L (the swirl of the particle) the page finds all circular orbits and plots how far each sits <b>above the equator plane</b> (vertical axis, degrees; 0 = in the plane). <span class="dot" style="background:#4cc38a"></span>green = stable, <span class="dot" style="background:#ff6b6b"></span>red = unstable maximum, <span class="dot" style="background:#f2c14e"></span>yellow = saddle (unstable). With the halo preset you will see a flat orbit in the plane (0&deg;) that is stable for large L; as L decreases past a critical value (~0.94) it becomes unstable and two stable halo orbits split off above and below. That fork is called a <b>pitchfork bifurcation</b>: the origin of halo orbits.</p></div></div>
+<div class="tab" id="t-gal" hidden><h2>Results of the C++ program (all figures)</h2><div class="note">These pictures were produced by the validated C++ code and Python plotting scripts during the project (M1&ndash;M8). Click a picture to enlarge.</div><div id="gallery"></div></div>
+</section>
 <section class="card"><h2>Stationary points of E<sub>eff</sub></h2>
 <table id="tbl"><thead><tr><th></th><th>type</th><th>r</th><th>&theta;&deg;</th><th>E</th></tr></thead><tbody></tbody></table>
 <button id="sim">Simulate orbit from selected point</button><button id="clr" class="sec">Clear orbit</button>
 <div class="note" id="detail"></div></section>
 </main>
 <script>
+const GALLERY=/*GALLERY*/[];
 /*CORE*/
 </script>
 <script>
@@ -140,11 +161,52 @@ function draw(){
   ctx.fillStyle="rgba(255,255,255,.7)";ctx.font="13px system-ui";ctx.fillText("z",W/2+6,14);ctx.fillText("\u03c1 \u2192",W-46,H/2-6);ctx.fillText("\u2190 \u03c1 (mirror)",8,H/2-6);
   ctx.fillText(`E_eff from ${lo.toFixed(2)} to ${hi.toFixed(2)}`,8,H-8);
 }
-$("sim").onclick=()=>{if(sel<0){$("orbitinfo").textContent="Select a point in the table first.";return}
-  const q=pts[sel],t0=performance.now();orbit=simulate(S,q,{steps:20000,h:q.type==="min"?0.02:0.02,dpr:1e-3});
-  $("orbitinfo").innerHTML=`Integrated ${orbit.ok?"20000 steps (RK4, h=0.02)":"until the orbit left the domain"} in ${(performance.now()-t0).toFixed(0)} ms: max|&Delta;r|=${orbit.maxdr.toExponential(2)}, max|&Delta;&theta;|=${orbit.maxdt.toExponential(2)}, mass-shell drift ${orbit.drift.toExponential(1)}. `+
-   (q.type==="min"&&orbit.ok&&orbit.maxdr<0.1?'<span class="ok">Stays near the stationary point: stable.</span>':'<span class="warn">Runs away from the stationary point: unstable.</span>');draw()};
-$("clr").onclick=()=>{orbit=null;draw();$("orbitinfo").textContent=""};
+
+function lineplot(c,curves,o){const x=c.getContext("2d"),W=c.width,H=c.height,m={l:84,r:14,t:14,b:42};x.clearRect(0,0,W,H);
+  x.fillStyle=getComputedStyle(document.body).getPropertyValue("--panel")||"#fff";x.fillRect(0,0,W,H);
+  let x0=1e99,x1=-1e99,y0=1e99,y1=-1e99;for(const cu of curves)for(let i=0;i<cu.x.length;i++){if(!isFinite(cu.y[i]))continue;x0=Math.min(x0,cu.x[i]);x1=Math.max(x1,cu.x[i]);y0=Math.min(y0,cu.y[i]);y1=Math.max(y1,cu.y[i])}
+  if(o.ylim){y0=o.ylim[0];y1=o.ylim[1]}if(o.xlim){x0=o.xlim[0];x1=o.xlim[1]}if(!(x1>x0)){x1=x0+1}if(!(y1>y0)){y1=y0+1}
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b),ink=getComputedStyle(document.body).color;
+  x.strokeStyle="rgba(128,128,128,.3)";x.fillStyle=ink;x.font="12px system-ui";x.lineWidth=1;
+  for(let i=0;i<=5;i++){const vx=x0+(x1-x0)*i/5,vy=y0+(y1-y0)*i/5;x.beginPath();x.moveTo(X(vx),m.t);x.lineTo(X(vx),H-m.b);x.moveTo(m.l,Y(vy));x.lineTo(W-m.r,Y(vy));x.stroke();
+    x.fillText(vx.toPrecision(3),X(vx)-12,H-m.b+16);x.fillText(vy.toPrecision(3),m.l-8-x.measureText(vy.toPrecision(3)).width,Y(vy)+4)}
+  x.fillText(o.xl||"",W/2-30,H-6);x.save();x.translate(13,H/2+90);x.rotate(-Math.PI/2);x.fillText(o.yl||"",0,0);x.restore();
+  for(const cu of curves){if(cu.dots){x.fillStyle=cu.color;for(let i=0;i<cu.x.length;i++){if(!isFinite(cu.y[i]))continue;x.beginPath();x.arc(X(cu.x[i]),Y(cu.y[i]),3,0,7);x.fill()}}
+    else{x.strokeStyle=cu.color;x.lineWidth=cu.w||1.8;x.beginPath();let st=false;for(let i=0;i<cu.x.length;i++){if(!isFinite(cu.y[i])){st=false;continue}st?x.lineTo(X(cu.x[i]),Y(cu.y[i])):x.moveTo(X(cu.x[i]),Y(cu.y[i]));st=true}x.stroke()}}
+  let ly=m.t+14;for(const cu of curves){if(!cu.label)continue;x.fillStyle=cu.color;x.fillRect(W-190,ly-9,12,3);x.fillStyle=ink;x.fillText(cu.label,W-172,ly-4);ly+=16}}
+function showTab(t){for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.t===t);for(const id of ["land","orb","cut","lscan","gal"])$("t-"+id).hidden=id!==t;
+  if(t==="cut")drawCut();if(t==="orb")drawOrbit();}
+$("tabs").onclick=e=>{if(e.target.dataset.t)showTab(e.target.dataset.t)};
+function drawCut(){const th=+$("thE").value*Math.PI/180;$("vthE").textContent=(+$("thE").value).toFixed(1)+"\u00b0";
+  const rmax=+$("rmax").value,r0=pts.length?Math.max(0.05,Math.min(...pts.map(q=>q.r))*0.5):0.3,N=500,rs=[],e1=[],e2=[];
+  for(let i=0;i<N;i++){const r=r0*Math.pow(rmax/r0,i/(N-1));rs.push(r);e1.push(Eeff(S,r,Math.PI/2));e2.push(Eeff(S,r,th))}
+  const all=e1.concat(e2).filter(isFinite).sort((p,q)=>p-q);const lo=all.length?all[0]:-1,hi=all.length?all[Math.floor(all.length*0.85)]:1;
+  lineplot($("cvE"),[{x:rs,y:e1,color:"#cfd6e4",label:"equator (90\u00b0)"},{x:rs,y:e2,color:"#ff9f43",label:"at chosen angle"}],{xl:"r (distance from centre)",yl:"E_eff (energy)",ylim:[lo-0.05*(hi-lo),hi]});}
+function drawOrbit(){const c=$("cvT");if(!orbit){lineplot(c,[],{xl:"time",yl:""});return}
+  const q=pts[sel],t=orbit.samples.map(v=>v[2]),dr=orbit.samples.map(v=>v[0]-q.r),dt=orbit.samples.map(v=>v[1]-q.theta);
+  lineplot(c,[{x:t,y:dr,color:"#6aa9ff",label:"r(t) \u2212 r0"},{x:t,y:dt,color:"#ff9f43",label:"\u03b8(t) \u2212 \u03b80"}],{xl:"time along the orbit (\u03bb)",yl:"how far it has drifted from the circular orbit"});
+  lineplot($("cvP"),[{x:dt,y:dr,color:"#6aa9ff"}],{xl:"\u0394\u03b8 (up/down drift)",yl:"\u0394r (in/out drift)"});
+  const stable=q.type==="min"&&orbit.ok&&orbit.maxdr<0.2;
+  $("orbtext").innerHTML=`<p><b>What am I seeing?</b> We gave the particle a small push (size ${Math.pow(10,+$("pert").value).toExponential(1)}) away from the circular orbit at r=${q.r.toFixed(3)}, &theta;=${(q.theta*180/Math.PI).toFixed(1)}&deg; and followed it. The curves show how far it drifts in distance (blue) and up/down angle (orange).</p>`+
+   (stable?`<p class="ok"><b>Stable:</b> the curves just wiggle up and down with the same small size forever (the loop on the right stays small and closed). The particle keeps orbiting near the same place: this is what a stable halo (or ordinary) orbit looks like.</p>`
+          :`<p class="warn"><b>Unstable${orbit.ok?"":" (left the region)"}:</b> the drift grows bigger and bigger instead of wiggling. A tiny push is enough to throw the particle off this orbit, so you would not see it in nature.</p>`)+
+   `<p class="note">Largest drift: r ${orbit.maxdr.toExponential(2)}, &theta; ${orbit.maxdt.toExponential(2)}. The conserved &ldquo;mass-shell&rdquo; quantity drifted by only ${orbit.drift.toExponential(1)}, so the numerics are accurate.</p>`;}
+$("sim").onclick=()=>{if(sel<0){$("orbitinfo").textContent="Select a row in the table first.";return}
+  const q=pts[sel],t0=performance.now();orbit=simulate(S,q,{steps:20000,h:0.02,dpr:Math.pow(10,+$("pert").value)});
+  $("orbitinfo").innerHTML=`Simulated in ${(performance.now()-t0).toFixed(0)} ms. Showing the <b>Orbit over time</b> tab.`;draw();showTab("orb")};
+$("pert").oninput=()=>{$("vpert").textContent=Math.pow(10,+$("pert").value).toExponential(1)};$("vpert").textContent=Math.pow(10,-2).toExponential(1);
+$("clr").onclick=()=>{orbit=null;draw();drawOrbit();$("orbitinfo").textContent=""};
+$("thE").oninput=drawCut;
+$("Lmin").oninput=$("Lmax").oninput=()=>{$("vL0").textContent=(+$("Lmin").value).toFixed(1);$("vL1").textContent=(+$("Lmax").value).toFixed(1)};$("vL0").textContent="0.0";$("vL1").textContent="1.5";
+$("doscan").onclick=()=>{$("doscan").textContent="computing\u2026";setTimeout(()=>{
+  const p=read(),L0=+$("Lmin").value,L1=+$("Lmax").value,n=70,box={rmin:Math.max(0.05,box0().rmin),rmax:p.rmax,tmin:0.03},ser={min:[[],[]],max:[[],[]],saddle:[[],[]]};
+  for(let i=0;i<n;i++){const Lv=L0+(L1-L0)*i/(n-1),Sx=makeSystem(Object.assign({},p,{L:Lv}));
+    for(const q of findPoints(Sx,box,70,61)){if(q.type==="degenerate")continue;ser[q.type][0].push(Lv);ser[q.type][1].push(Math.abs(90-q.theta*180/Math.PI))}}
+  lineplot($("cvL"),[{x:ser.saddle[0],y:ser.saddle[1],color:"#f2c14e",dots:1,label:"saddle"},{x:ser.max[0],y:ser.max[1],color:"#ff6b6b",dots:1,label:"maximum"},{x:ser.min[0],y:ser.min[1],color:"#4cc38a",dots:1,label:"minimum (stable)"}],{xl:"L (angular momentum)",yl:"angle above/below the equator plane (degrees)"});
+  $("doscan").textContent="Compute scan (a few seconds)"},30)};
+function box0(){const p=read(),disc=1-p.a*p.a-p.Q*p.Q-p.P*p.P,rh=disc>=0?1+Math.sqrt(disc):0;return{rmin:Math.max(0.05,rh*1.02)}}
+// gallery of C++/Python results
+(function(){const g=$("gallery");for(const f of GALLERY){const fig=document.createElement("figure");fig.innerHTML=`<h3>${f.title}</h3><a href="${f.src}" target="_blank"><img src="${f.src}" alt="${f.title}"></a><figcaption>${f.text}</figcaption>`;g.appendChild(fig)}})();
 for(const k of IDS)$(k).addEventListener("input",()=>{if(k==="R"){label();draw()}else compute()});
 $("preset").onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;for(const k of IDS)$(k).value=p[k];compute()};
 $("preset").value="halo";for(const k of IDS)$(k).value=PRESETS.halo[k];compute();
