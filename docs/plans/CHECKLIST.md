@@ -23,8 +23,12 @@ Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
 - [ ] user review / green light for M3
 
 ## M3 Hamiltonian, invariants, integrators
-- [ ] hamiltonian/invariants/state  - [ ] rk4  - [ ] dopri5  - [ ] gauss_legendre  - [ ] events/io/apps/orbit
-- [ ] 🔒 R, Theta derived by user  - [ ] drift tests  - [ ] reviewer
+- [x] hamiltonian/invariants/state  - [x] rk4  - [x] dopri5  - [x] gauss_legendre  - [x] events/io/apps/orbit
+- [x] 🔒 R, Theta derived by user  - [x] drift tests  - [x] reviewer
+
+- [ ] user review / green light for M4
+- [ ] user gate: own derivation of R and Theta (still open)
+- [x] Visual Studio Open-Folder + release preset + install target (user request, written; VS not opened)
 
 ## M4 Effective potential + limits
 - [ ] effective_potential.hpp  - [ ] ISCO tests (Schwarzschild, Kerr)  - [ ] circular-orbit and turning-point tests  - [ ] reviewer

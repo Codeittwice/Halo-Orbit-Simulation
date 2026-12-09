@@ -90,3 +90,45 @@ Not acted on: quotient by an exact zero still yields a NaN derivative (the value
 **Visual check.** `docs/explain/fig/dual_graph.png` (d/dr) and `dual_graph_theta.png` (d/dtheta) and `dual_vs_fd.png` looked at; numbers checked by hand: dSigma/dr = 2r = 3, dcos = -sin(1) = -0.84147, dcos^2 = -sin(2) = -0.9093, d(a^2 cos^2) = -0.58195, best FD error 5.3e-12 vs exactly 0 for the dual. Notebook `notebooks/01_dual_numbers.ipynb`: all code cells executed as plain Python (Jupyter is not installed) and gave the expected numbers.
 
 **NOT verified / not done:** Linux/WSL, MinGW, Debug preset; the notebook inside Jupyter; the optional `sympy_check.py` (sympy not installed, not requested); `Matrix<Dual> * Matrix<double>` (mixed scalar types) in Eigen; interactive Plotly graph.
+
+## M3: Hamiltonian, invariants, integrators (2026-12-09, Windows MSVC 19.50 + Ninja only)
+
+Tests: 54 cases, all pass (`ctest`). New file `tests/test_integrators.cpp`.
+
+| Check | Expected from | Result |
+|---|---|---|
+| H = -mu^2/2 after solving p_t; u^t > 0 (future-directed root) | the mass shell itself | < 1e-14 |
+| dp_t/dl = dp_phi/dl = 0 | stationarity, axisymmetry | exactly 0.0 |
+| dp_r/dl, dp_theta/dl (duals) vs central finite differences | FD with error model eps\|H\|/h + h^2 | pass, q=0 and q=-0.5 |
+| Order on y''=-y: RK4, GL, DOPRI5 | theory 4, 4, 5 | within +-0.4 |
+| DOPRI5 error estimate | scales as h^5; bounds the exact 5th-order error, < 1e4x | pass |
+| 1e4 M, a=0.5 Q=0.3, DOPRI5 rtol 1e-12, neutral and qt=0.8 | acceptance < 1e-9 | max drift of H,E,L,K: 2.5e-13 (neutral) |
+| GL H error: last/first fifth of run | no secular trend | 1.00 (RK4: 2.0 to 3.1) |
+| Carter: (Delta p_r)^2 - R(r), qt=-0.3 | 0 up to roundoff, normalised by (r^2 E)^2 | < 1e-10 |
+| Theta >= 0 along orbit; other polar turning point theta1 found by bisection of Theta from E,L,K only | orbit never passes theta1, within 0.02 | pass |
+| Strong field a^2=0.6, Q^2=0.95, qt=-5, r=2, 50 M | drift < 1e-8 | 4.5e-11 |
+| Events: Ring, Axis, Escape, NegativeR, NonFinite; MaxSteps; adaptive rejection; exact end time | by construction | pass |
+
+Baseline (configs/m3, each run twice, CSV SHA-256 prefix identical): dopri5 525CD438EACB, gl_h2 5364E768E223, rk4_h2 63670B0BB7B3, charged_dopri5 4F185054885C.
+Drift at 1e4 M, same orbit: DOPRI5 dH 2.3e-13 (dK 2.5e-13); GL h=2 dH 3.2e-9 flat; RK4 h=2 dH 5.7e-8 growing. GL vs RK4 at h=1,2,3: GL better by 11, 18, 25x.
+Release build (`--preset release`, `cmake --install`) runs from `dist/` with identical output.
+
+### Mutation testing (each mutation applied, rebuilt, ctest run, restored)
+| Mutation | Tests that failed |
+|---|---|
+| DOPRI a32 coefficient 9/40 -> 9/41 | 4 (order, error estimate, conservation, Carter) |
+| DOPRI error weight 71/57600 -> 72/57600 | 2 (error estimate, conservation) |
+| RK4 weight 2k3+k4 -> 2k3+2k4 | 1 (order) |
+| GL a12 sign flipped | 2 (order, GL bounded) |
+| dp = +dH/dx instead of -dH/dx | 4 |
+| R: sign of qQr term flipped | 1 (Carter) |
+| mass shell: past-directed root | 1 (mass shell) |
+| Theta: sign of mu^2 a^2 cos^2 term | 1 (Carter) |
+Note: one mutated test binary ran for > 600 s (a hang, killed by hand), so the mutation was "caught" by non-termination, not an assertion. I did not record which of the eight it was. Tests have no per-test timeout yet (todo: add `TIMEOUT` in catch_discover_tests).
+
+### Independent review (read-only agent): no defect in the maths; defects in tests/validation
+Fixed: (1) the Theta residual p_theta^2 - Theta was zero by construction (K is built from p_theta): removed, replaced by Theta >= 0 and an independent turning-point root test; (2) output_every <= 0 crashed: now rejected; (3) dK reported 0 for models without Carter: now NaN/null; (4) NaN drifts were hidden by std::max: sticky NaN; (5) non-finite step results were reported as solver/step failures: now NonFinite; (6) spurious StepTooSmall when the remaining time < h_min: now MaxLambda; (7) controller constants were magic numbers: now in the integrator config block; (8) mojibake in rk4.hpp comment; GL comment about quadratic invariants corrected. Added tests for the rejection path, exact end time, strong-field charge, driver stops, DOPRI error magnitude.
+Not fixed (recorded): events are checked only at step ends, so one large step could jump over the axis or ring; FSAL unused (7 flow calls per step instead of 6); no growth-limit after a rejected step; MSVC may print a computed NaN as "-nan(ind)" in CSV (pandas will not parse); GL fixed-point tolerance 1e-14 may be unreachable in strong fields; CSV/sidecar contents and decimation are not unit tested; only the 2D rotation exercises the order tests; xdot = dH/dp has no FD check of its own.
+
+### NOT verified
+Linux/WSL/MinGW; Debug preset and Visual Studio Open-Folder workflow (files written, not opened in VS); notebook 04 not executed; **the user's own derivation of R and Theta (gate) is still open**: R, Theta, K are implemented as written in PLAN 1.3 and used only as checks; charged orbits that fall towards the horizon end with step_too_small (Boyer-Lindquist coordinate singularity), not physically analysed.

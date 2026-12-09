@@ -4,7 +4,7 @@ Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`
 Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
 
 ## Current status
-- Stage: **M2 done, awaiting user review** (branch `m2-dual`, based on `m1-metric`). Next: M3 Hamiltonian, invariants, integrators (needs the user's own derivation of R and Theta: gate). See checklist in `docs/plans/CHECKLIST.md`.
+- Stage: **M3 done, awaiting user review** (branch `m3-integrators`, based on `m2-dual`). Open gate: user's own derivation of R and Theta. Next: M4 effective potential + limit tests. See checklist in `docs/plans/CHECKLIST.md`.
 - Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
 
 ## Standing agreements
@@ -52,6 +52,19 @@ python -m viz.diagnostics --csv ../data/m1/grid.csv --out ../data/m1/fig/diagnos
 ```
 Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not verified yet.**
 
+### Visual Studio (debugging and contributing)
+File > Open > Folder... > this `Simulation` folder (no .sln needed: VS reads `CMakeLists.txt` and `CMakePresets.json`).
+- Pick the configuration `x64 Debug (use this for stepping in Visual Studio)` in the toolbar, then Build > Build All.
+- Run or debug `orbit.exe` / `inspect.exe` from the startup-item dropdown; `launch.vs.json` supplies the example arguments (output goes to `data/vs/`, which is git-ignored).
+- Tests: Test Explorer lists every Catch2 case (CTest). Breakpoints work in the headers.
+- Add a model/integrator: see `docs/extending.md`; the only list of models is `registry.hpp`.
+
+### Release executable (for using the finished project)
+```
+cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" && cmake --preset release && cmake --build build-release && cmake --install build-release'
+```
+Creates `dist/` with `bin\*.exe`, `configs\`, `python\viz\`. The executables are standalone (no compiler needed to run them), e.g. `dist\bin\orbit.exe dist\configs\orbit_generic.json out.csv`. `dist/` and `build-release/` are git-ignored; each later stage adds its apps to `apps/CMakeLists.txt` `install(TARGETS ...)`.
+
 ## Open bugs
 - None yet.
 
@@ -59,6 +72,8 @@ Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not v
 - Convention mismatch with Kovář et al. is the top risk. The 2026-12-09 Python prototype with literal parameters (a²=0.6, Q²=0.95, q̃=−5, L=1) gave only an equatorial minimum at r≈1.22 and no halo. Stop and report if it recurs; do not tune parameters.
 
 ## Lessons
+- Mutation runs of the whole test suite can hang (a mutated integrator looped > 10 min): give tests a timeout; never run `cmd /c` from the Bash tool (it opens an interactive cmd and silently does nothing).
+- Residual checks must not be algebraic identities (p_theta^2 - Theta is 0 by construction when K is built from p_theta); normalise cancelling residuals by the size of their terms.
 - The plain PowerShell PATH has no compiler; always go through `vcvars64.bat` (it prints a harmless `vswhere.exe not recognized` line).
 - PowerShell `>` redirection writes UTF-16 with a BOM; apps take an output-file argument instead. Do not rebuild from Git Bash with `cmd //c ... &` (it silently did not rebuild once and made a mutation test look blind). After restoring a file with `Copy-Item`, touch it (old mtime = Ninja skips the rebuild).
 - Passing tests on first try is not proof: mutate the code and check they fail (done for M1, see validation_log).
