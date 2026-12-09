@@ -228,3 +228,21 @@ TEST_CASE("off-equator halo minimum: frequencies equal eig(g^{ij} * p^t * Hess E
     REQUIRE_FALSE(rep.E2_lt_1);
     REQUIRE(rep.residual_max < 1e-10);
 }
+
+TEST_CASE("flat valley (M8 index 480, r ~ 4.4e3): one orbit, not 25 roots, and it is equatorial", "[m5][finder][regression]") {
+    // Found by the M8 scan: smallest Hessian eigenvalue ~ 1e-10, Newton runs ended at slightly different points
+    // of the same valley and were all reported (some as off-equator "halos" with theta = pi/2 to 8 digits).
+    const auto sys = make_sys(3.7562320813434709, 259.00089597526596, -0.054671085734172342);
+    SearchConfig cfg;
+    cfg.r_min = 0.8046752388002038; cfg.r_max = 5180.017919505319;
+    const double L = -16.952375250695017;
+    const auto pts = find_stationary_points(sys, L, cfg);
+    int near = 0;
+    for (const auto& p : pts)
+        if (std::abs(p.r - 4437.87) < 0.01 * 4437.87) {
+            ++near;
+            CHECK(p.equatorial);
+        }
+    CHECK(near >= 1);
+    CHECK(near <= 2);
+}

@@ -55,7 +55,7 @@ Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not v
 ### Visual Studio (debugging and contributing)
 File > Open > Folder... > this `Simulation` folder (no .sln needed: VS reads `CMakeLists.txt` and `CMakePresets.json`).
 - Pick the configuration `x64 Debug (use this for stepping in Visual Studio)` in the toolbar, then Build > Build All.
-- Run or debug `orbit.exe` / `inspect.exe` from the startup-item dropdown; `launch.vs.json` supplies the example arguments (output goes to `data/vs/`, which is git-ignored).
+- Run or debug any app (`orbit`, `inspect`, `halo`, `potential_map`, `balance_map`, `scan`) from the startup-item dropdown; `launch.vs.json` supplies the example arguments (output goes to `data/vs/`, which is git-ignored).
 - Tests: Test Explorer lists every Catch2 case (CTest). Breakpoints work in the headers.
 - Add a model/integrator: see `docs/extending.md`; the only list of models is `registry.hpp`.
 

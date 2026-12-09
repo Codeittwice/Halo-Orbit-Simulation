@@ -39,6 +39,7 @@ struct SearchConfig {
     double equatorial_tol = 1e-8;  // |theta - pi/2| below this is "equatorial"
     int max_halvings = 30;         // line-search damping steps
     double armijo = 1e-4;          // sufficient-decrease constant of the line search
+    double max_position_uncertainty = 1e-3;  // cap on the flat-valley position uncertainty (see position_uncertainty)
 };
 
 inline SearchConfig search_config_from_json(const nlohmann::json& j) {
@@ -54,6 +55,7 @@ inline SearchConfig search_config_from_json(const nlohmann::json& j) {
     c.equatorial_tol = j.value("equatorial_tol", c.equatorial_tol);
     c.max_halvings = j.value("max_halvings", c.max_halvings);
     c.armijo = j.value("armijo", c.armijo);
+    c.max_position_uncertainty = j.value("max_position_uncertainty", c.max_position_uncertainty);
     return c;
 }
 
@@ -99,6 +101,16 @@ struct NewtonTrace {
     std::vector<std::array<double, 3>> steps;
 };
 
+// A root of grad = 0 found to |grad| < grad_tol is only known to about grad_tol / (smallest |Hessian eigenvalue|):
+// in a flat valley (eigenvalue ~ 1e-10) that is far larger than the fixed 1e-6 / 1e-8 tolerances, so repeated
+// Newton runs land at visibly different points of the SAME orbit (found at r ~ 4e3 by the M8 scan: 25 "roots").
+// Returned in coordinate units (absolute); callers cap it at max_position_uncertainty (times r for the r direction)
+// so genuinely separate roots stay separate.
+inline double position_uncertainty(const StationaryPoint& p, const SearchConfig& cfg) {
+    const double emin = std::min(std::abs(p.eig1), std::abs(p.eig2));
+    return emin > 0.0 ? 10.0 * cfg.grad_tol / emin : std::numeric_limits<double>::infinity();
+}
+
 // Damped Newton from (r, theta) on grad E_eff = 0 inside the box. Returns the point if converged.
 template <class Sp, class Fl>
 std::optional<StationaryPoint> newton_refine(const System<Sp, Fl>& sys, double L, double r, double theta,
@@ -141,7 +153,7 @@ std::optional<StationaryPoint> newton_refine(const System<Sp, Fl>& sys, double L
     p.E = E_eff<double>(sys, L, r, theta);
     hessian_eigenvalues(hessian_E_eff(sys, L, r, theta), p.eig1, p.eig2);
     p.type = classify(p.eig1, p.eig2, 1e-10);
-    p.equatorial = std::abs(theta - kHalfPiConst) < cfg.equatorial_tol;
+    p.equatorial = std::abs(theta - kHalfPiConst) < std::max(cfg.equatorial_tol, std::min(position_uncertainty(p, cfg), cfg.max_position_uncertainty));
     return p;
 }
 
@@ -191,7 +203,10 @@ std::vector<StationaryPoint> find_stationary_points(const System<Sp, Fl>& sys, d
         if (traces) traces->push_back(std::move(tr));
         if (!p) continue;
         const bool dup = std::any_of(found.begin(), found.end(), [&](const StationaryPoint& q) {
-            return std::abs(q.r - p->r) < cfg.dedupe_tol && std::abs(q.theta - p->theta) < cfg.dedupe_tol;
+            const double u = std::max(position_uncertainty(q, cfg), position_uncertainty(*p, cfg));
+            const double tol_r = std::max(cfg.dedupe_tol * std::max(1.0, p->r), std::min(u, cfg.max_position_uncertainty * p->r));
+            const double tol_t = std::max(cfg.dedupe_tol, std::min(u, cfg.max_position_uncertainty));
+            return std::abs(q.r - p->r) < tol_r && std::abs(q.theta - p->theta) < tol_t;
         });
         if (!dup) found.push_back(*p);
     }

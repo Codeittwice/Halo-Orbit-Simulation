@@ -5,17 +5,93 @@
     {
       "type": "default",
       "project": "CMakeLists.txt",
-      "projectTarget": "orbit.exe (apps\orbit.exe)",
+      "projectTarget": "orbit.exe (apps\\orbit.exe)",
       "name": "orbit: generic DOPRI5 orbit",
-      "args": ["${workspaceRoot}\configs\orbit_generic.json", "${workspaceRoot}\data\vs\orbit.csv"],
+      "args": [
+        "${workspaceRoot}\\configs\\orbit_generic.json",
+        "${workspaceRoot}\\data\\vs\\orbit.csv"
+      ],
       "currentDir": "${workspaceRoot}"
     },
     {
       "type": "default",
       "project": "CMakeLists.txt",
-      "projectTarget": "inspect.exe (apps\inspect.exe)",
+      "projectTarget": "inspect.exe (apps\\inspect.exe)",
       "name": "inspect: metric at a point",
-      "args": ["point", "${workspaceRoot}\configs\kn_naked.json", "1.5", "1.0", "${workspaceRoot}\data\vs\point.json"],
+      "args": [
+        "point",
+        "${workspaceRoot}\\configs\\kn_naked.json",
+        "1.5",
+        "1.0",
+        "${workspaceRoot}\\data\\vs\\point.json"
+      ],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "halo.exe (apps\\halo.exe)",
+      "name": "halo: find halo orbits + dynamic confirm (L=0.5)",
+      "args": [
+        "${workspaceRoot}\\configs\\m6_halo_L05.json",
+        "${workspaceRoot}\\data\\vs\\halo.csv",
+        "--confirm"
+      ],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "halo.exe (apps\\halo.exe)",
+      "name": "halo: dyonic KN (a=0, P=0.6)",
+      "args": [
+        "${workspaceRoot}\\configs\\m6c_dyonic_P06.json",
+        "${workspaceRoot}\\data\\vs\\halo_dyonic.csv"
+      ],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "potential_map.exe (apps\\potential_map.exe)",
+      "name": "potential_map: E_eff grid",
+      "args": [
+        "${workspaceRoot}\\configs\\m5_potential_L05.json",
+        "${workspaceRoot}\\data\\vs\\potential.csv"
+      ],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "balance_map.exe (apps\\balance_map.exe)",
+      "name": "balance_map: force balance mode A",
+      "args": [
+        "${workspaceRoot}\\configs\\m6b_balance_A.json",
+        "${workspaceRoot}\\data\\vs\\balance_A.csv"
+      ],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "scan.exe (apps\\scan.exe)",
+      "name": "scan: demo sweep (400 points)",
+      "args": [
+        "${workspaceRoot}\\configs\\m8_scan_demo.json"
+      ],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "scan.exe (apps\\scan.exe)",
+      "name": "scan: time 100 points at the PLAN ranges",
+      "args": [
+        "${workspaceRoot}\\configs\\m8_stage1.json",
+        "--time",
+        "100"
+      ],
       "currentDir": "${workspaceRoot}"
     }
   ]
