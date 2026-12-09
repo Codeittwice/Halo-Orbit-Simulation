@@ -1,0 +1,37 @@
+# Progress checklist (updated as each step finishes)
+
+Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
+
+## M0 Scaffold
+- [x] git init, branch m0-scaffold, remote
+- [x] CMakeLists, presets, .gitignore
+- [x] concepts.hpp, registry.hpp skeletons
+- [x] CLAUDE.md, docs/extending.md, conventions.md, validation_log.md
+- [x] build + ctest on Windows (MSVC + Ninja): 3/3 pass, 0 warnings
+- [x] commit + push
+- [ ] report, user green light
+
+## M1 Metric + units
+- [ ] units.hpp  - [ ] kerr_newman.hpp  - [ ] kn_charge.hpp  - [ ] registry lines
+- [ ] tests (g g^-1, limits, symmetry)  - [ ] apps/inspect + heatmaps
+
+## M2 Dual numbers
+- [ ] dual.hpp  - [ ] tests  - [ ] explain + notebook 01  - [ ] reviewer
+
+## M3 Hamiltonian, invariants, integrators
+- [ ] hamiltonian/invariants/state  - [ ] rk4  - [ ] dopri5  - [ ] gauss_legendre  - [ ] events/io/apps/orbit
+- [ ] 🔒 R, Theta derived by user  - [ ] drift tests  - [ ] reviewer
+
+## M4 Effective potential + limits
+- [ ] effective_potential.hpp  - [ ] ISCO tests (Schwarzschild, Kerr)  - [ ] circular-orbit and turning-point tests  - [ ] reviewer
+
+## M5 Halo finder + stability (🔒 conventions first)
+- [ ] conventions.md filled  - [ ] halo_finder  - [ ] stability  - [ ] apps/halo, plot_potential  - [ ] Kovar Fig 4b  - [ ] reviewer
+
+## M6 Dynamic confirmation  - [ ] --confirm  - [ ] FFT within 1%
+## M6b Force balance  - [ ] 🔒 Lorentz sign  - [ ] cross-check  - [ ] Kovar Fig 7
+## M6c Dyonic KN  - [ ] 🔒 potential  - [ ] empty core diff  - [ ] Li Fig 2 shape
+## M7 Li control case  - [ ] scan + report
+## M8 Full sweep  - [ ] 🔒 runtime estimate  - [ ] stage 1  - [ ] stage 2  - [ ] catalogue + novelty report  - [ ] region maps + gallery
+## M9 Optional r<0 sheet
+## M10 ML export

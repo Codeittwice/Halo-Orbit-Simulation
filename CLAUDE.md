@@ -1,0 +1,55 @@
+# CLAUDE.md: Kerr–Newman halo-orbit simulator
+
+Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`). Read it before changing anything.
+Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
+
+## Current status
+- Stage: **M0 scaffold done, awaiting user review** (branch `m0-scaffold`). Next: M1. See checklist in `docs/plans/CHECKLIST.md`.
+- Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
+
+## Standing agreements
+- Root = this folder. Layout follows PLAN §3.1.
+- Git: one feature branch per stage, logical commits. Push only to `https://github.com/Codeittwice/Halo-Orbit-Simulation.git` (user-approved). Merging to main, tags and releases each need a fresh yes. Do not commit `.claude/`.
+- Agents: one independent read-only reviewer on core-touching stages (M2–M5). No agent army.
+- Ask before installing anything (pip, compilers). FetchContent downloads of Eigen, Catch2 and nlohmann/json are what PLAN §2 specifies.
+- Never silently change a convention. Ask first.
+- User gates (🔒): conventions before M5, own derivation of R and Θ (M3), Lorentz sign (M6b), dyonic potential (M6c), Carter–Penrose layout, stage-1 scan runtime (M8).
+- Order is strict up to M6. No scan (M8) before M5 is signed off.
+- 🎓 tasks: implement plus `docs/explain/<topic>.md`, unless the user says "leave X for me" (then signatures, `// TODO(Hristo)` body, failing tests).
+
+## Code rules (PLAN §2)
+- C++20, CMake ≥ 3.20, header-mostly. Deps via FetchContent only: Eigen 3.4, Catch2 v3, nlohmann/json, optional OpenMP.
+- Must build on Windows (MSVC or MinGW, Ninja) and Linux/WSL. No POSIX-only calls.
+- Readability first (the user is learning from this code). One concept per header. Names match the maths (`Sigma`, `Delta`, `pi_phi`). Every physics function carries a comment citing the PLAN equation, e.g. `// PLAN §1.4`. No template metaprogramming beyond the `Scalar` template, the §2b concepts and the registry `std::variant`.
+- Every function that evaluates physics is templated on `Scalar` so the same code runs with `double` and `Dual`. No hand-coded derivatives anywhere.
+- Tests before or together with each module. A milestone is done only when its acceptance tests pass.
+- Clear over fast until M8. Optimise only with a profiler.
+- After each milestone append to `docs/validation_log.md`: what was tested, numbers, tolerances.
+- Never loosen a tolerance or change a test's conditions to make something pass. Mark draft, record numbers, tell the user.
+- Expected values come from theory or a second implementation, never from the program's own output.
+
+## Extensibility (PLAN §2b)
+Adding a metric, field, integrator, observable or sweep variable = one new file plus one registry line, no core edits. Concepts, not virtuals. `registry.hpp` is the only list of models. Metric and field are separate objects. Output CSVs get a JSON sidecar (model names, parameters, config, git hash, `schema_version`, columns); Python reads columns by name. No magic numbers in the core. See `docs/extending.md`.
+
+## How to build and test (Windows)
+From a "x64 Native Tools" / `vcvars64.bat` environment (no compiler is on the plain PATH):
+```
+cmake --preset msvc-ninja
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+From plain PowerShell, one line (VS 18 Community):
+```
+cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" && cmake --preset msvc-ninja && cmake --build build && ctest --test-dir build --output-on-failure'
+```
+Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not verified yet.**
+
+## Open bugs
+- None yet.
+
+## Known risks (PLAN §8)
+- Convention mismatch with Kovář et al. is the top risk. The 2026-12-09 Python prototype with literal parameters (a²=0.6, Q²=0.95, q̃=−5, L=1) gave only an equatorial minimum at r≈1.22 and no halo. Stop and report if it recurs; do not tune parameters.
+
+## Lessons
+- The plain PowerShell PATH has no compiler; always go through `vcvars64.bat` (it prints a harmless `vswhere.exe not recognized` line).
+- Eigen 3.4 emits warning C5054 under MSVC 19.50; include it as SYSTEM, do not silence our own warnings.

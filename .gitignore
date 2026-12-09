@@ -1,0 +1,9 @@
+build/
+build-debug/
+data/
+.vs/
+.idea/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.claude/

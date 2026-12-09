@@ -1,0 +1,7 @@
+add_executable(halo_tests
+  test_smoke.cpp)
+target_link_libraries(halo_tests PRIVATE halo Catch2::Catch2WithMain)
+
+include(CTest)
+include(Catch)
+catch_discover_tests(halo_tests)
