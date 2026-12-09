@@ -2,3 +2,6 @@
 add_executable(inspect inspect.cpp)
 target_link_libraries(inspect PRIVATE halo)
 target_compile_definitions(inspect PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
+
+add_executable(dual_trace dual_trace.cpp)
+target_link_libraries(dual_trace PRIVATE halo)
