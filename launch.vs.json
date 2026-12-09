@@ -1,0 +1,22 @@
+{
+  "version": "0.2.1",
+  "defaults": {},
+  "configurations": [
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "orbit.exe (apps\orbit.exe)",
+      "name": "orbit: generic DOPRI5 orbit",
+      "args": ["${workspaceRoot}\configs\orbit_generic.json", "${workspaceRoot}\data\vs\orbit.csv"],
+      "currentDir": "${workspaceRoot}"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
+      "projectTarget": "inspect.exe (apps\inspect.exe)",
+      "name": "inspect: metric at a point",
+      "args": ["point", "${workspaceRoot}\configs\kn_naked.json", "1.5", "1.0", "${workspaceRoot}\data\vs\point.json"],
+      "currentDir": "${workspaceRoot}"
+    }
+  ]
+}
