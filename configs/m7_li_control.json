@@ -1,0 +1,8 @@
+{
+  "_comment": "M7 control (Li et al.): sub-extremal KN black hole a = Q = 0.5 (outer horizon r+ = 1.7071). Search only OUTSIDE the horizon. Scan q and L with python/tools/li_control.py.",
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a": 0.5, "Q": 0.5, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": 1.0, "L": 1.0, "mu": 1.0 },
+  "search":    { "r_min": 1.75, "r_max": 60.0, "Nr": 200, "theta_min": 0.05, "Ntheta": 100 },
+  "output":    { "csv": "data/m7/halo.csv" }
+}
