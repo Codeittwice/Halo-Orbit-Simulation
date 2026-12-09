@@ -38,6 +38,9 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 ## Needs your confirmation (added during M5)
 - 🔒 conventions.md (Kovar 2008 Sec. 2) is still empty, so `kovar2008` is not implemented and Fig. 4b is not reproduced literally. FINDING: with the literal parameters (a^2=0.6, Q^2=0.95, q~=-5) in the internal convention, halo minima exist for L < L_crit (about 0.94) and the PLAN value L = 1 is ~6% past the bifurcation. A small convention difference (scale of L~, q~ or e^2) would place Fig. 4b inside the halo region. Please compare with Kovar's definitions (see docs/validation_log.md, M5 section, and data/m5/fig/bifurcation.png).
 
+- 🔒 Lorentz sign (M6b): implemented as in PLAN 4b (A_i = 1/2 ut^2 d_i G + qt F_{i nu} u^nu); the like-charges-repel test and the E_eff cross-check both pass, so the sign is consistent with the Hamiltonian convention. Please still eyeball it.
+- Kovar Fig. 7 qualitative layout (theta=1.1, a2=0.4) cannot be signed off before conventions.md.
+
 ## Issues that arose
 - M4: reviewer found NaN->derivative-0 bug in forbidden cells (fixed + tested). A test input (r=8 for a=0.9 retrograde, inside the ISCO) was wrong, not the code.
 - M4: literal PLAN §8 parameters give only an equatorial E_eff minimum again (min E_eff = -1.545, matches prototype); see M5.
@@ -59,3 +62,6 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 
 ### M6 (finished, branch m6-confirm)
 - fft.hpp, confirm.hpp, `halo --confirm`, observer-stop in integrate_orbit, tests (84 total). Halo orbit confirmed dynamically (FFT within 1e-7 of Jacobian); saddle control diverges at the Jacobian rate. Notebook 05 skipped (not run-verified anyway); mutation test of M6 not done.
+
+### M6b (finished, branch m6b-balance)
+- force_balance.hpp, apps/balance_map (modes A/B), viz/balance.py, configs m6b_*. Cross-check passes both directions. 88 tests. Not done: plot_families.py, ZAMO field-line figure.

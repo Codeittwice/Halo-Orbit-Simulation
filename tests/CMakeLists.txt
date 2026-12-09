@@ -7,7 +7,8 @@ add_executable(halo_tests
   test_integrators.cpp
   test_effective_potential.cpp
   test_halo_finder.cpp
-  test_confirm.cpp)
+  test_confirm.cpp
+  test_force_balance.cpp)
 target_link_libraries(halo_tests PRIVATE halo Catch2::Catch2WithMain)
 
 include(CTest)

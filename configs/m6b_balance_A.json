@@ -1,0 +1,9 @@
+{
+  "_comment": "Mode A (Kovar Fig. 7 style): theta0 = 1.1 rad, a2 = 0.4 (internal convention). Scan (r0, Q); solutions (omega, qt) of A_r = A_theta = 0.",
+  "mode": "A",
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a2": 0.4, "Q": 0.5, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "scan":      { "theta0": 1.1, "r_min": 0.5, "r_max": 6.0, "Nr": 56, "Q_min": 0.1, "Q_max": 1.2, "NQ": 45 },
+  "balance":   { "omega_max": 50.0, "omega_steps": 4000 },
+  "output":    { "csv": "data/m6b/balance_A.csv" }
+}

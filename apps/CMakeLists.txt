@@ -26,3 +26,8 @@ set_target_properties(halo_find PROPERTIES OUTPUT_NAME halo)
 target_link_libraries(halo_find PRIVATE halo)
 target_compile_definitions(halo_find PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
 install(TARGETS halo_find RUNTIME DESTINATION bin)
+
+add_executable(balance_map balance_map.cpp)
+target_link_libraries(balance_map PRIVATE halo)
+target_compile_definitions(balance_map PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
+install(TARGETS balance_map RUNTIME DESTINATION bin)

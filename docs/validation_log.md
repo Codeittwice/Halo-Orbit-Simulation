@@ -219,3 +219,14 @@ Final: 78 tests pass.
 | Negative control Schwarzschild r=4 | closed form gamma = r^-1.5 sqrt(6/r-1) u^t | diverges; measured rate within 2 % |
 | Negative control: equatorial saddle of the halo family | Jacobian Re(lambda) | diverges; measured 0.854433 vs Jacobian 0.854498 (1e-4) |
 NOT verified: mutation testing of M6 (not done), independent reviewer (M6 is not a core-touching stage per CLAUDE.md, but the orbit.hpp observer-stop change is), Linux/WSL, notebook 05 not written.
+
+## M6b: Force balance, second method (2026-12-09, Windows MSVC only)
+`include/halo/force_balance.hpp` (A_i split into gravity and Lorentz parts, omega-cubic elimination of qt, scan + bisection), `apps/balance_map` (mode A and B), `python/viz/balance.py`. 88 tests pass (new `tests/test_force_balance.cpp`, 4 cases).
+| Check | Expected from | Result |
+|---|---|---|
+| Lorentz sign: static charge in Reissner-Nordstrom (a=0, Q=0.5, r=4, omega=0): qt = (M - Q^2/r)/(Q sqrt f) = +2.61 | physics: like charges repel | A_r = 0 to 1e-12; gravity part < 0, Lorentz part > 0; -qt does not balance. Matches the PLAN sign |
+| Neutral Kerr a=0.5, r=10: A_r = 0 at omega = 1/(r^1.5 + a) | Kepler (Bardeen) | 1e-12; 5 % off gives |A_r| > 1e-4 |
+| Non-timelike omega flagged | G >= 0 | yes |
+| CROSS-CHECK: E_eff halo minimum and equatorial saddle (a2=0.6, Q2=0.95, qt=-5, L=0.5) with omega = u^phi/u^t from (E, L) | PLAN 4b | A_r, A_theta < 1e-9 of their term sizes; REVERSE: solve_balance at the halo position returns (omega, qt=-5) within 1e-7 |
+Figures: `data/m6b/fig/balance_A.png` (a2=0.4, theta0=1.1: existence and stability in (r0, Q); stable region at small r0 and large Q, plus a narrow band at r0~1.3-3.0, Q~0.8-0.95), `balance_B.png` (A_theta(theta, omega) at the halo's r0: A_theta=0 and A_r=0 curves cross at omega~0.8, theta~40 deg, i.e. NEAR the timelike boundary: the halo is a strongly frame-dragged orbit).
+GATE 🔒 (Lorentz sign): built so both answers are decided by physics (like-charge repulsion test), not by me: please confirm the sign in PLAN 4b / docs. Kovar Fig. 7 layout NOT verified (needs conventions.md); `plot_families.py` (theta0(r0) vs L) and ZAMO field lines NOT done. No mutation testing or reviewer for M6b (not in the reviewer list). Linux/WSL not verified.
