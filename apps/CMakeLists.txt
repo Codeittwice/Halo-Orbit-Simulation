@@ -15,3 +15,8 @@ target_compile_definitions(orbit PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
 install(TARGETS inspect orbit dual_trace RUNTIME DESTINATION bin)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/configs/ DESTINATION configs)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/python/ DESTINATION python FILES_MATCHING PATTERN "*.py")
+
+add_executable(potential_map potential_map.cpp)
+target_link_libraries(potential_map PRIVATE halo)
+target_compile_definitions(potential_map PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
+install(TARGETS potential_map RUNTIME DESTINATION bin)

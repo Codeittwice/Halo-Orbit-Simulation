@@ -31,7 +31,7 @@ Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
 - [x] Visual Studio Open-Folder + release preset + install target (user request, written; VS not opened)
 
 ## M4 Effective potential + limits
-- [ ] effective_potential.hpp  - [ ] ISCO tests (Schwarzschild, Kerr)  - [ ] circular-orbit and turning-point tests  - [ ] reviewer
+- [x] effective_potential.hpp  - [x] ISCO tests (Schwarzschild, Kerr)  - [x] circular-orbit and turning-point tests  - [x] reviewer
 
 ## M5 Halo finder + stability (🔒 conventions first)
 - [ ] conventions.md filled  - [ ] halo_finder  - [ ] stability  - [ ] apps/halo, plot_potential  - [ ] Kovar Fig 4b  - [ ] reviewer

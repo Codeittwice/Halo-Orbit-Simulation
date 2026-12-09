@@ -1,0 +1,7 @@
+{
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a": 0.7745966692414834, "Q": 0.9746794344808963 },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": -5.0, "mu": 1.0, "L": 1.0 },
+  "grid":      { "Nr": 300, "Ntheta": 150, "r_min": 0.05, "r_max": 6.0, "log_r": true, "theta_min": 0.02, "theta_max": 1.5707963267948966 },
+  "output":    { "csv": "data/m4/potential_charged.csv" }
+}

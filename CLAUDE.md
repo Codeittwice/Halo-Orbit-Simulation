@@ -4,7 +4,7 @@ Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`
 Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
 
 ## Current status
-- Stage: **M3 done, awaiting user review** (branch `m3-integrators`, based on `m2-dual`). Open gate: user's own derivation of R and Theta. Next: M4 effective potential + limit tests. See checklist in `docs/plans/CHECKLIST.md`.
+- Stage: **M4 done** (branch `m4-potential`); running autonomously through the plan per the user (see docs/AUTONOMOUS_LOG.md). Open gates: user derivation of R and Theta; conventions.md (kovar2008); Lorentz sign (M6b); dyonic potential (M6c); Carter-Penrose layout; M8 runtime.
 - Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
 
 ## Standing agreements

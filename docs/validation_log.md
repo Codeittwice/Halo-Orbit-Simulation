@@ -132,3 +132,36 @@ Not fixed (recorded): events are checked only at step ends, so one large step co
 
 ### NOT verified
 Linux/WSL/MinGW; Debug preset and Visual Studio Open-Folder workflow (files written, not opened in VS); notebook 04 not executed; **the user's own derivation of R and Theta (gate) is still open**: R, Theta, K are implemented as written in PLAN 1.3 and used only as checks; charged orbits that fall towards the horizon end with step_too_small (Boyer-Lindquist coordinate singularity), not physically analysed.
+
+## M4: Effective potential and limit tests (2026-12-09, Windows MSVC 19.50 + Ninja only)
+
+Tests: 65 cases, all pass. New: `tests/test_effective_potential.cpp` (11 cases). ctest now has a 180 s per-test timeout.
+
+| Check | Expected from | Result |
+|---|---|---|
+| E_eff, a=0,Q=0, equator, 9 (r,L) pairs | Schwarzschild E=sqrt((1-2/r)(1+L^2/r^2)) | rel 1e-13 |
+| E_eff, a=0, Q=0.6, q~=-0.7, +0.4, off-equator too | Reissner-Nordstrom E = qQ/r + sqrt(f(1+L^2/(r^2 sin^2)) ) | rel 1e-12 |
+| p^t > 0; theta -> pi-theta symmetry; H(E_eff)=-mu^2/2 | by construction + independent recomputation | pass (1e-12) |
+| dual gradient and Hessian vs central finite differences | FD | rel 1e-7 (grad), 1e-5 (Hessian) |
+| Schwarzschild ISCO | r=6, E=sqrt(8/9), L=sqrt(12) | within 1e-6 |
+| Kerr ISCO a=0.3,0.5,0.9, prograde and retrograde (6 cases) | Bardeen-Press-Teukolsky; E=sqrt(1-2/(3r)) | within 1e-6 |
+| Kerr circular E, L at r=10,15, a=0.5,0.9, both senses | Bardeen et al. closed forms | within 1e-9; d2E/dr2 > 0 |
+| circular orbit a=0.5, r=10, DOPRI5 rtol 1e-13, 100 coordinate periods | |dr|,|dtheta| < 1e-8 | pass |
+| turning points of integrated orbits (q~=0 and -0.3) | roots of R(r), Theta(theta) from E,L,K only (bisection) | within 1e-8, no tuning |
+| is_minimum, stable/unstable circular orbit curvature | Sylvester; ISCO theory | pass |
+
+Test-input error found and fixed (not a code defect): the first run used r=8 for the a=0.9 retrograde case, but that ISCO is at 8.72, so r=8 is truly unstable. Radii changed to 10, 15 and commented.
+
+Mutation testing (8 mutations, each rebuilt, ctest run, restored): +qA_t sign (2 failed), past-directed root (8), Hessian mixed term dropped (1), stability uses H_thth (3), ISCO sign test reversed (2), is_minimum without determinant (1), R qQr coefficient doubled (2, incl. the turning-point test), gradient theta wrong variable (1). All killed; restored build 65/65.
+
+Figures looked at: `data/m4/fig/{spacetime_bh,potential_kerr,potential_charged}.png`. Light cones narrow toward the ergosurface; Omega_- crosses 0 there; embedding is the expected funnel. The literal PLAN §8 parameters (a^2=0.6, Q^2=0.95, q~=-5, L=1) give min E_eff = -1.545 at an equatorial grid minimum (r about 1.22, rho about 1.45) and a shallow lobe above it: consistent with the earlier prototype. 0 forbidden cells on both maps. M5 decides if a halo exists; nothing is tuned.
+
+Issue recorded: the extremum detector in `viz/potential.py` initially found 0 minima because the equatorial minimum lies on the theta=pi/2 grid edge; fixed by mirroring the edge column (E_eff is symmetric about the equator).
+
+### NOT verified (M4)
+Linux/WSL/MinGW; notebooks 02/03 not executed; the Carter-Penrose diagrams (user layout gate) not done; light-cone panel only valid outside the ergoregion; no check of E_eff with g^tt>0 (inside the inner horizon); independent review pending (see below).
+
+### M4 independent review (read-only agent): maths of PLAN 1.4 re-derived and confirmed; real defects fixed
+Fixed: (1, HIGH) `Scalar(NaN)` gave a dual with derivative 0, so in forbidden cells gradient and Hessian were 0 (read as "stationary": could yield a bogus circular orbit or a spurious ISCO): E_eff now returns NaN with NaN derivatives (`nan_like`), tested; (2) the PLAN 1.4 debug assert `p^t > 0` was missing: added in E_eff (double path); (3) the viz mirror of the equator column is now only applied if theta_max = pi/2, and grid shape is validated; (4) missing `<algorithm>` (GCC would fail); (5) potential_map: theta limits now required, no 1e300 sentinel, `a` fallback documented; (6) magic numbers L_start, isco_tol moved to `CircularSearch`. New tests: forbidden cells NaN, find_isco returns nothing when no stable orbit in the window, bisect edge cases, and an independent check for charged a != 0: E_eff satisfies [(r^2+a^2)E - aL - qQr]^2 = Delta(mu^2 r^2 + (L-aE)^2) (closed form from R at p_r = p_theta = 0), which checks the sign of q A_phi.
+Not fixed, recorded: for charged particles several L roots can exist at one r (the scan returns the smallest |L|; roots closer than the L step are missed; a miss makes find_isco give up quietly: acceptable for neutral limit tests, revisit if charged ISCOs are needed); embedding integral in viz uses a left Riemann sum and joins non-adjacent pieces; light-cone slope only valid at dphi=0; no tests of CSV/sidecar contents; debug-build assert not exercised (only the RelWithDebInfo preset was run).
+Final: 69 tests pass.
