@@ -27,7 +27,8 @@ enum class StopReason {
     NegativeR,
     NonFinite,
     StepTooSmall,
-    SolverFailed
+    SolverFailed,
+    ObserverStop  // the observer returned false (e.g. an orbit has clearly diverged)
 };
 
 inline std::string_view to_string(StopReason r) {
@@ -42,6 +43,7 @@ inline std::string_view to_string(StopReason r) {
         case StopReason::NonFinite: return "non_finite";
         case StopReason::StepTooSmall: return "step_too_small";
         case StopReason::SolverFailed: return "solver_failed";
+        case StopReason::ObserverStop: return "observer_stop";
     }
     return "unknown";
 }

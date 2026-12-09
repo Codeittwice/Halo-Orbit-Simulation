@@ -8,6 +8,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <type_traits>
 
 #include <nlohmann/json.hpp>
 
@@ -55,6 +57,7 @@ struct OrbitResult {
 };
 
 // observer(lambda, y, h) is called for the initial state (h = 0) and after every accepted step.
+// If it returns bool, returning false stops the run with StopReason::ObserverStop.
 template <class Sp, class Fl, class I, class Observer>
     requires Integrator<I>
 OrbitResult integrate_orbit(const System<Sp, Fl>& sys, const I& integrator, const Vec8& y0,
@@ -64,7 +67,15 @@ OrbitResult integrate_orbit(const System<Sp, Fl>& sys, const I& integrator, cons
 
     OrbitResult res;
     res.y = y0;
-    observer(0.0, res.y, 0.0);
+    const auto notify = [&](double lam, const Vec8& y, double hh) -> bool {
+        if constexpr (std::is_same_v<std::invoke_result_t<Observer&, double, const Vec8&, double>, bool>) {
+            return observer(lam, y, hh);
+        } else {
+            observer(lam, y, hh);
+            return true;
+        }
+    };
+    if (!notify(0.0, res.y, 0.0)) { res.reason = StopReason::ObserverStop; return res; }
     if (const StopReason r0 = check_events(sys, events, res.y); r0 != StopReason::None) {
         res.reason = r0;
         return res;
@@ -104,7 +115,7 @@ OrbitResult integrate_orbit(const System<Sp, Fl>& sys, const I& integrator, cons
         res.y = s.y;
         res.lambda += h_try;
         ++res.steps;
-        observer(res.lambda, res.y, h_try);
+        if (!notify(res.lambda, res.y, h_try)) { res.reason = StopReason::ObserverStop; break; }
 
         if (const StopReason r = check_events(sys, events, res.y); r != StopReason::None) {
             res.reason = r;

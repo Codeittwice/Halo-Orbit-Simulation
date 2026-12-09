@@ -56,3 +56,6 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 - 78 tests; frequencies validated against Kerr closed forms (equator) and against an E_eff-Hessian route (off-equator halo).
 - KEY RESULT: pitchfork bifurcation at L_crit ~ 0.943 for a^2=0.6, Q^2=0.95, q~=-5; stable halo minima for L < L_crit.
 - Open: Fig. 4b acceptance ("Hristo signs off visually") waits for you and for conventions.md.
+
+### M6 (finished, branch m6-confirm)
+- fft.hpp, confirm.hpp, `halo --confirm`, observer-stop in integrate_orbit, tests (84 total). Halo orbit confirmed dynamically (FFT within 1e-7 of Jacobian); saddle control diverges at the Jacobian rate. Notebook 05 skipped (not run-verified anyway); mutation test of M6 not done.

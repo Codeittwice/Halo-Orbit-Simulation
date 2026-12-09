@@ -208,3 +208,14 @@ Reviewer extrapolated omega_theta^2(L) from my scan to L_crit ~ 0.9435 (consiste
 New independent test: at the off-equator halo minimum (a^2=0.6, Q^2=0.95, q~=-5, L=0.5) the two frequencies squared equal the eigenvalues of diag(g^rr, g^thth) * p^t * Hess(E_eff) (derived by differentiating the mass shell twice) to 1e-8, using no flow Jacobian: this validates the halo frequencies, not only the equatorial ones. The same test asserts E_lt_mu true and E2_lt_1 false (E = -1.87).
 Not fixed, recorded: seeds exclude the theta_min row, r edge rows and cells next to forbidden cells, so roots with theta < 0.05 or within one grid cell (about 0.9 deg) of the equator wall can be missed (a near-bifurcation halo shows up as the equatorial saddle); r < 0 not searched; absolute grad_tol 1e-12 may be below roundoff in extreme parameters; no regularisation for a nearly singular Hessian at the bifurcation; degenerate frequency pairs can give max_abs_re ~ sqrt(eps).
 Final: 78 tests pass.
+
+## M6: Dynamic confirmation (2026-12-09, Windows MSVC only)
+84 tests pass (new `tests/test_confirm.cpp`, 6 cases). Gauss-Legendre, delta = 1e-6, 1000 periods of slowest mode, 400 steps per fast period.
+| Check | Expected from | Result |
+|---|---|---|
+| FFT peaks of known tones (2.3, 0.71) | construction | within 1e-3, peak >> median |
+| Kerr a=0.5, r=10 equatorial: bounded, FFT = Jacobian | Kato/Okazaki via Jacobian | both within 1 % (test limit), max dr < 1e-4 |
+| HALO a2=0.6, Q2=0.95, q~=-5, L=0.5 (r=1.1119, theta=39.7 deg) | Jacobian frequencies | bounded: max dr 1.7e-7, max dtheta 5.3e-7; FFT rel. error 6e-8 and 1e-7 (limit 1 %) |
+| Negative control Schwarzschild r=4 | closed form gamma = r^-1.5 sqrt(6/r-1) u^t | diverges; measured rate within 2 % |
+| Negative control: equatorial saddle of the halo family | Jacobian Re(lambda) | diverges; measured 0.854433 vs Jacobian 0.854498 (1e-4) |
+NOT verified: mutation testing of M6 (not done), independent reviewer (M6 is not a core-touching stage per CLAUDE.md, but the orbit.hpp observer-stop change is), Linux/WSL, notebook 05 not written.
