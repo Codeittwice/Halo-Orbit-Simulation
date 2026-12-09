@@ -7,6 +7,7 @@
 #include <array>
 #include <concepts>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include <Eigen/Dense>
@@ -62,9 +63,30 @@ concept HasEquatorialSymmetry = requires { requires S::has_equatorial_symmetry; 
 template <class S>
 concept HasCarter = requires { requires S::has_carter; };
 
-// Integrator concept: filled in at M3 when the first integrator exists.
-// A placeholder is declared now so the extension point is visible.
+// ---- Integrators (M3) ------------------------------------------------------
+// The full phase-space state is 8D: y = (t, r, theta, phi, p_t, p_r, p_theta, p_phi).
+using Vec8 = Eigen::Matrix<double, 8, 1>;
+
+// Result of one integrator step.
+//   y   : the new state
+//   err : scaled error estimate; accept the step if err <= 1. Fixed-step methods
+//         return 0.
+//   ok  : false if the step could not be computed (e.g. an implicit solve did not converge)
+struct StepResult {
+    Vec8 y;
+    double err = 0.0;
+    bool ok = true;
+};
+
+// An integrator advances y by h for dy/dlambda = f(y). Adding one = one new header
+// satisfying this concept + one registry line. `adaptive` tells the driver whether
+// to use err for step-size control; `step_exponent` is 1/(embedded order + 1).
 template <class I>
-concept Integrator = requires { typename I::integrator_tag; };
+concept Integrator = requires(const I& i, const Vec8& y, double h) {
+    { i.step([](const Vec8& v) { return v; }, y, h) } -> std::same_as<StepResult>;
+    { i.name() } -> std::convertible_to<std::string_view>;
+    { I::from_json(nlohmann::json{}) } -> std::same_as<I>;
+    requires std::same_as<std::remove_cv_t<decltype(I::adaptive)>, bool>;
+};
 
 }  // namespace halo

@@ -1,4 +1,4 @@
-// kerr_newman.hpp: the Kerr-Newman metric in Boyer-Lindquist coordinates
+﻿// kerr_newman.hpp: the Kerr-Newman metric in Boyer-Lindquist coordinates
 // (t, r, theta, phi), signature (-,+,+,+), PLAN section 1.2.
 //
 //   Sigma = r^2 + a^2 cos^2(theta)
@@ -24,7 +24,7 @@ namespace halo {
 class KerrNewman {
 public:
     static constexpr bool has_equatorial_symmetry = true;  // theta -> pi - theta
-    static constexpr bool has_carter = false;              // K, R, Theta arrive at M3
+    static constexpr bool has_carter = true;               // K, R, Theta below (PLAN section 1.3)
 
     explicit KerrNewman(SpacetimeParams p = {}) : p_(p) {}
 
@@ -66,6 +66,41 @@ public:
     template <class Scalar>
     Scalar Delta(const Scalar& r) const {
         return r * r - Scalar(2.0 * p_.M) * r + Scalar(p_.a * p_.a + p_.Q * p_.Q);
+    }
+
+    // ---- Carter separation (PLAN section 1.3). Used ONLY as checks, never inside an
+    // integrator. Implemented exactly as written in the PLAN; the user derives them
+    // independently (gate, M3). E = -p_t, L = p_phi, K = Carter constant.
+
+    // K = pi_theta^2 + (a E sin(theta) - L / sin(theta))^2 + mu^2 a^2 cos^2(theta).
+    template <class Scalar>
+    Scalar K(const Scalar& theta, const Scalar& pi_theta, const Scalar& E, const Scalar& L,
+             double mu) const {
+        using std::cos;
+        using std::sin;
+        const Scalar s = sin(theta), c = cos(theta);
+        const Scalar w = Scalar(p_.a) * E * s - L / s;
+        return pi_theta * pi_theta + w * w + Scalar(mu * mu * p_.a * p_.a) * c * c;
+    }
+
+    // R(r) = [(r^2 + a^2) E - a L - q Q r]^2 - Delta (mu^2 r^2 + K).  Sigma dr/dlambda = +-sqrt(R).
+    template <class Scalar>
+    Scalar R(const Scalar& r, const Scalar& E, const Scalar& L, const Scalar& K, double q,
+             double mu) const {
+        const Scalar w = (r * r + Scalar(p_.a * p_.a)) * E - Scalar(p_.a) * L - Scalar(q * p_.Q) * r;
+        return w * w - Delta(r) * (Scalar(mu * mu) * r * r + K);
+    }
+
+    // Theta(theta) = K - mu^2 a^2 cos^2(theta) - (a E sin(theta) - L / sin(theta))^2.
+    // Sigma dtheta/dlambda = +-sqrt(Theta).
+    template <class Scalar>
+    Scalar Theta(const Scalar& theta, const Scalar& E, const Scalar& L, const Scalar& K,
+                 double mu) const {
+        using std::cos;
+        using std::sin;
+        const Scalar s = sin(theta), c = cos(theta);
+        const Scalar w = Scalar(p_.a) * E * s - L / s;
+        return K - Scalar(mu * mu * p_.a * p_.a) * c * c - w * w;
     }
 
     // Covariant metric g_{mu nu}, PLAN section 1.2.
