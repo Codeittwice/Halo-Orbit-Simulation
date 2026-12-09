@@ -4,7 +4,7 @@ Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`
 Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
 
 ## Current status
-- Stage: **M1 done, awaiting user review** (branch `m1-metric`, based on `m0-scaffold`). Next: M2 dual numbers. See checklist in `docs/plans/CHECKLIST.md`.
+- Stage: **M2 done, awaiting user review** (branch `m2-dual`, based on `m1-metric`). Next: M3 Hamiltonian, invariants, integrators (needs the user's own derivation of R and Theta: gate). See checklist in `docs/plans/CHECKLIST.md`.
 - Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
 
 ## Standing agreements
@@ -63,4 +63,7 @@ Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not v
 - PowerShell `>` redirection writes UTF-16 with a BOM; apps take an output-file argument instead. Do not rebuild from Git Bash with `cmd //c ... &` (it silently did not rebuild once and made a mutation test look blind). After restoring a file with `Copy-Item`, touch it (old mtime = Ninja skips the rebuild).
 - Passing tests on first try is not proof: mutate the code and check they fail (done for M1, see validation_log).
 - Field and metric share a, Q through one config block (`inherit_params` in registry.hpp), so the numbers have one source.
+- Independent review of M2 found 7 real defects in code that passed its own tests; reviewer-found gaps are listed in validation_log. Lesson: test chain-rule code with NON-unit inner derivatives, and test the cheap failure modes (NaN, int, silent lifts), not only values.
+- A finite-difference check needs the FD's own error model (eps |f| / h), not a bare relative tolerance; where the FD is blind, add an exact analytic test.
+- Second derivatives: `variable2` only for one variable's f''; mixed partials need `seed_inner`/`seed_outer` (see docs/explain/dual.md).
 - Eigen 3.4 emits warning C5054 under MSVC 19.50; include it as SYSTEM, do not silence our own warnings.

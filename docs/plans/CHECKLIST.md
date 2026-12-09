@@ -18,7 +18,9 @@ Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
 - [ ] user review / green light for M2
 
 ## M2 Dual numbers
-- [ ] dual.hpp  - [ ] tests  - [ ] explain + notebook 01  - [ ] reviewer
+- [x] dual.hpp  - [x] tests (38 cases)  - [x] explain + notebook 01  - [x] reviewer (7 real findings fixed)
+- [x] mutation tests (11 deliberate bugs caught)  - [x] dual_trace + graph figures
+- [ ] user review / green light for M3
 
 ## M3 Hamiltonian, invariants, integrators
 - [ ] hamiltonian/invariants/state  - [ ] rk4  - [ ] dopri5  - [ ] gauss_legendre  - [ ] events/io/apps/orbit
