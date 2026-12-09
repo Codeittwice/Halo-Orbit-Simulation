@@ -1,0 +1,9 @@
+{
+  "_comment": "Halo orbit family member at the literal PLAN section 8 parameters but L = 0.5 (L = 1 has no halo, see validation log). Use: halo configs/m6_halo_L05.json --confirm --confirm-orbit data/m6/orbit.csv",
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a2": 0.6, "Q2": 0.95, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": -5.0, "L": 0.5, "mu": 1.0 },
+  "search":    { "r_min": 0.3, "r_max": 6.0, "Nr": 200, "theta_min": 0.2, "Ntheta": 100 },
+  "confirm":   { "delta": 1e-6, "n_periods": 1000, "steps_per_period": 400 },
+  "output":    { "csv": "data/m6/halo_L05.csv" }
+}

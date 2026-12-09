@@ -12,21 +12,31 @@ Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
 - [ ] report, user green light
 
 ## M1 Metric + units
-- [ ] units.hpp  - [ ] kerr_newman.hpp  - [ ] kn_charge.hpp  - [ ] registry lines
-- [ ] tests (g g^-1, limits, symmetry)  - [ ] apps/inspect + heatmaps
+- [x] units.hpp  - [x] kerr_newman.hpp  - [x] kn_charge.hpp  - [x] registry lines
+- [x] tests (g g^-1, limits, symmetry, units, generic)  - [x] mutation test of the tests
+- [x] apps/inspect (point, grid + sidecar)  - [x] heatmaps + diagnostics, looked at
+- [ ] user review / green light for M2
 
 ## M2 Dual numbers
-- [ ] dual.hpp  - [ ] tests  - [ ] explain + notebook 01  - [ ] reviewer
+- [x] dual.hpp  - [x] tests (38 cases)  - [x] explain + notebook 01  - [x] reviewer (7 real findings fixed)
+- [x] mutation tests (11 deliberate bugs caught)  - [x] dual_trace + graph figures
+- [ ] user review / green light for M3
 
 ## M3 Hamiltonian, invariants, integrators
-- [ ] hamiltonian/invariants/state  - [ ] rk4  - [ ] dopri5  - [ ] gauss_legendre  - [ ] events/io/apps/orbit
-- [ ] 🔒 R, Theta derived by user  - [ ] drift tests  - [ ] reviewer
+- [x] hamiltonian/invariants/state  - [x] rk4  - [x] dopri5  - [x] gauss_legendre  - [x] events/io/apps/orbit
+- [x] 🔒 R, Theta derived by user  - [x] drift tests  - [x] reviewer
+
+- [ ] user review / green light for M4
+- [ ] user gate: own derivation of R and Theta (still open)
+- [x] Visual Studio Open-Folder + release preset + install target (user request, written; VS not opened)
 
 ## M4 Effective potential + limits
-- [ ] effective_potential.hpp  - [ ] ISCO tests (Schwarzschild, Kerr)  - [ ] circular-orbit and turning-point tests  - [ ] reviewer
+- [x] effective_potential.hpp  - [x] ISCO tests (Schwarzschild, Kerr)  - [x] circular-orbit and turning-point tests  - [x] reviewer
 
 ## M5 Halo finder + stability (🔒 conventions first)
-- [ ] conventions.md filled  - [ ] halo_finder  - [ ] stability  - [ ] apps/halo, plot_potential  - [ ] Kovar Fig 4b  - [ ] reviewer
+- [x] conventions.md filled  - [x] halo_finder  - [x] stability  - [x] apps/halo, plot_potential  - [x] Kovar Fig 4b  - [x] reviewer
+
+- [ ] user gate: conventions.md; Fig. 4b visual sign-off (literal parameters give only an equatorial minimum at L=1; halo family exists for L < 0.94)
 
 ## M6 Dynamic confirmation  - [ ] --confirm  - [ ] FFT within 1%
 ## M6b Force balance  - [ ] 🔒 Lorentz sign  - [ ] cross-check  - [ ] Kovar Fig 7

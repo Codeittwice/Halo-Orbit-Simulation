@@ -1,0 +1,18 @@
+{
+  "_comment": "M8 stage 1 at the PLAN section 4d ranges: a, Q in [0, 1e3] (linear to 1, log above), qt = +-[1e-2, 1e4] (log in |qt|, both signs), L in +-3 times max(1, |qt Q|, a). Q < 0 is not swept (equivalent to flipping qt). Search box scales with max(1, a, Q); black holes are searched outside the outer horizon only.",
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a": 0.5, "Q": 0.5, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": 1.0, "L": 1.0, "mu": 1.0 },
+  "search":    { "r_min": 0.05, "r_max": 20.0, "Nr": 200, "theta_min": 0.05, "Ntheta": 100 },
+  "scan":      { "scale_r": true, "outside_horizon": true },
+  "sweep": {
+    "n": 100000, "seed": 20261209, "refine_max_pairs": 300, "novelty_examples": 5,
+    "variables": [
+      { "path": "spacetime.a",  "min": 0.0,  "max": 1000.0, "scale": "linlog", "knee": 1.0 },
+      { "path": "spacetime.Q",  "min": 0.0,  "max": 1000.0, "scale": "linlog", "knee": 1.0 },
+      { "path": "particle.qt",  "min": 0.01, "max": 10000.0, "scale": "symlog" },
+      { "path": "particle.L",   "min": -3.0, "max": 3.0, "scale": "lin", "scale_by_charge": true }
+    ]
+  },
+  "output": { "summary": "data/m8/stage1_summary.csv", "catalogue": "data/m8/stage1_catalogue.csv" }
+}

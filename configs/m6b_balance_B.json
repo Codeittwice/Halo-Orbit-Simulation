@@ -1,0 +1,9 @@
+{
+  "_comment": "Mode B (Li et al. Fig. 10 style): A_theta(theta, omega) at fixed (a, Q, qt, r0). Zero contours at theta != pi/2 are candidate halo orbits.",
+  "mode": "B",
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a2": 0.6, "Q2": 0.95, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": -5.0, "L": 0.5, "mu": 1.0 },
+  "scan":      { "r0": 1.11193, "theta_min": 0.05, "theta_max": 1.5708, "Ntheta": 200, "omega_min": -1.0, "omega_max": 1.0, "Nomega": 200 },
+  "output":    { "csv": "data/m6b/balance_B.csv" }
+}

@@ -1,0 +1,8 @@
+{
+  "_comment": "Extensibility proof (M6c): dyonic Kerr-Newman, a = 0, Q = 0, P = 0.6, q/m = -1 (Li et al. Fig. 2 setting). Spacetime and field are the NEW models; the halo finder is unchanged.",
+  "spacetime": { "type": "dyonic_kn", "M": 1.0, "a": 0.0, "Q": 0.0, "P": 0.6, "convention": "internal" },
+  "field":     { "type": "kn_dyonic" },
+  "particle":  { "qt": -1.0, "L": 0.0, "mu": 1.0 },
+  "search":    { "r_min": 0.8, "r_max": 30.0, "Nr": 200, "theta_min": 0.05, "Ntheta": 100 },
+  "output":    { "csv": "data/m6c/halo.csv" }
+}

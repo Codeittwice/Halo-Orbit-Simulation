@@ -1,0 +1,39 @@
+{
+  "spacetime": {
+    "type": "kerr_newman",
+    "M": 1.0,
+    "a": 0.5,
+    "Q": 0.3
+  },
+  "field": {
+    "type": "kn_charge"
+  },
+  "particle": {
+    "qt": 0.0,
+    "mu": 1.0
+  },
+  "initial": {
+    "r": 10.0,
+    "theta": 1.2,
+    "phi": 0.0,
+    "p_r": 0.0,
+    "p_theta": 0.15,
+    "L": 4.2
+  },
+  "integrator": {
+    "type": "dopri5",
+    "rtol": 1e-12,
+    "atol": 1e-14,
+    "h": 0.1,
+    "lambda_max": 10000.0,
+    "output_every": 10
+  },
+  "events": {
+    "eps_ring": 1e-06,
+    "eps_axis": 0.0001,
+    "r_escape": 1000.0
+  },
+  "output": {
+    "csv": "data/m3/dopri5.csv"
+  }
+}

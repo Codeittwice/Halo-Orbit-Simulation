@@ -54,6 +54,14 @@ else()
   message(STATUS "OpenMP not found: scans will run serially")
 endif()
 
+# Git commit stored in every output's JSON sidecar (PLAN section 2b).
+execute_process(COMMAND git rev-parse --short HEAD
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  OUTPUT_VARIABLE HALO_GIT_HASH OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT HALO_GIT_HASH)
+  set(HALO_GIT_HASH "unknown")
+endif()
+
 enable_testing()
 add_subdirectory(tests)
 
