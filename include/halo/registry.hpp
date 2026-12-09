@@ -22,6 +22,8 @@
 
 // ---- Model headers go here ----
 #include "halo/fields/kn_charge.hpp"
+#include "halo/fields/kn_dyonic.hpp"
+#include "halo/spacetimes/dyonic_kn.hpp"
 #include "halo/integrators/dopri5.hpp"
 #include "halo/integrators/gauss_legendre.hpp"
 #include "halo/integrators/rk4.hpp"
@@ -31,12 +33,12 @@ namespace halo {
 
 // ---- Variants of every registered model (append new types here) ----
 // The generic tests iterate over these very lists.
-using SpacetimeVariant = std::variant<KerrNewman>;
-using FieldVariant     = std::variant<KNCharge>;
+using SpacetimeVariant = std::variant<KerrNewman, DyonicKN>;
+using FieldVariant     = std::variant<KNCharge, KNDyonic>;
 using IntegratorVariant = std::variant<RK4, DOPRI5, GaussLegendre>;
 
-static_assert(Spacetime<KerrNewman>);
-static_assert(Field<KNCharge>);
+static_assert(Spacetime<KerrNewman> && Spacetime<DyonicKN>);
+static_assert(Field<KNCharge> && Field<KNDyonic>);
 static_assert(Integrator<RK4> && Integrator<DOPRI5> && Integrator<GaussLegendre>);
 
 using SpacetimeFactory = std::function<SpacetimeVariant(const nlohmann::json&)>;
@@ -47,6 +49,7 @@ using IntegratorFactory = std::function<IntegratorVariant(const nlohmann::json&)
 inline const std::map<std::string, SpacetimeFactory>& spacetime_registry() {
     static const std::map<std::string, SpacetimeFactory> table = {
         {"kerr_newman", [](const nlohmann::json& j) { return SpacetimeVariant{KerrNewman::from_json(j)}; }},
+        {"dyonic_kn", [](const nlohmann::json& j) { return SpacetimeVariant{DyonicKN::from_json(j)}; }},
     };
     return table;
 }
@@ -54,6 +57,7 @@ inline const std::map<std::string, SpacetimeFactory>& spacetime_registry() {
 inline const std::map<std::string, FieldFactory>& field_registry() {
     static const std::map<std::string, FieldFactory> table = {
         {"kn_charge", [](const nlohmann::json& j) { return FieldVariant{KNCharge::from_json(j)}; }},
+        {"kn_dyonic", [](const nlohmann::json& j) { return FieldVariant{KNDyonic::from_json(j)}; }},
     };
     return table;
 }

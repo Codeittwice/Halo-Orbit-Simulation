@@ -72,8 +72,9 @@ TEMPLATE_LIST_TEST_CASE("generic field checks", "[generic][field][m1]", halo::Fi
 
 TEST_CASE("registry builds registered models by name and inherits field parameters",
           "[generic][registry][m1]") {
-    REQUIRE(halo::spacetime_names() == std::vector<std::string>{"kerr_newman"});
-    REQUIRE(halo::field_names() == std::vector<std::string>{"kn_charge"});
+    // The registry lists every model (std::map order); adding a model extends these lists (M6c).
+    REQUIRE(halo::spacetime_names() == std::vector<std::string>{"dyonic_kn", "kerr_newman"});
+    REQUIRE(halo::field_names() == std::vector<std::string>{"kn_charge", "kn_dyonic"});
 
     const nlohmann::json st = {{"type", "kerr_newman"}, {"a", 0.8}, {"Q", 0.7}};
     const nlohmann::json fl = {{"type", "kn_charge"}};

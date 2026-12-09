@@ -41,6 +41,8 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 - 🔒 Lorentz sign (M6b): implemented as in PLAN 4b (A_i = 1/2 ut^2 d_i G + qt F_{i nu} u^nu); the like-charges-repel test and the E_eff cross-check both pass, so the sign is consistent with the Hamiltonian convention. Please still eyeball it.
 - Kovar Fig. 7 qualitative layout (theta=1.1, a2=0.4) cannot be signed off before conventions.md.
 
+- 🔒 Dyonic potential/Delta (M6c): implemented literally from PLAN; please compare. Design finding: halo_finder only searches theta <= pi/2 (mirror symmetry), which the dyonic field breaks; a real fix is a small core edit (theta_max in SearchConfig) that I did NOT make because M6c is defined as "no core edits". Say yes if you want it.
+
 ## Issues that arose
 - M4: reviewer found NaN->derivative-0 bug in forbidden cells (fixed + tested). A test input (r=8 for a=0.9 retrograde, inside the ISCO) was wrong, not the code.
 - M4: literal PLAN §8 parameters give only an equatorial E_eff minimum again (min E_eff = -1.545, matches prototype); see M5.
@@ -65,3 +67,6 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 
 ### M6b (finished, branch m6b-balance)
 - force_balance.hpp, apps/balance_map (modes A/B), viz/balance.py, configs m6b_*. Cross-check passes both directions. 88 tests. Not done: plot_families.py, ZAMO field-line figure.
+
+### M6c (finished, branch m6c-dyonic)
+- dyonic_kn.hpp, kn_dyonic.hpp, registry lines, tests (92 total). Core diff empty. a=0, P=0.6, qt=-1: stable halos with E<1 found and dynamically confirmed (L in [-5,-3.4]).
