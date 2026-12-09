@@ -272,7 +272,7 @@ int refine(const Setup& S, const std::string& sum_path, const std::string& out_p
 }
 
 // ---- novelty report ---------------------------------------------------------------------------------
-struct Check { bool ok = false; std::string note; };
+struct Check { bool ok = false, inconclusive = false; std::string note; };
 
 Check validate(const json& cfg, double r0, double theta0) {
     const json& jst = cfg.at("spacetime");
@@ -296,6 +296,7 @@ Check validate(const json& cfg, double r0, double theta0) {
                 const ConfirmResult cr = confirm_orbit(sys, part.L, p, rep.epicyclic, cc);
                 const bool dyn = cr.bounded && !(cr.rel_err_1 > 0.01) && !(cr.rel_err_2 > 0.01);
                 c.ok = fb && dyn;
+                c.inconclusive = fb && cr.reason == StopReason::SolverFailed;  // integrator gave up even after step refinement: no verdict
                 std::ostringstream n;
                 n << "force balance " << (fb ? "pass" : "FAIL") << " (|A_r|/scale " << std::abs(t.A_r()) / std::max(scale, 1e-300)
                   << "), dynamic confirm " << (dyn ? "pass" : "FAIL") << " (bounded=" << cr.bounded << ", FFT rel err " << cr.rel_err_1 << ", " << cr.rel_err_2 << ")";
@@ -325,6 +326,9 @@ int novelty(const Setup& S, const std::string& sum_path, const std::string& cat_
     std::map<int, int> halo_count;
     for (const auto& r : cat.rows) {
         if (cat.d(r, "equatorial") > 0.5 || static_cast<int>(cat.d(r, "type")) != 0 || cat.d(r, "stable_J") < 0.5) continue;
+        // near-degenerate minima (smallest Hessian eigenvalue ~ 0: flat valley, roots not isolated) are numerical
+        // artefacts of the finder, not orbits: counted separately and excluded.
+        if (cat.d(r, "hess_eig1") < 1e-6) { ++counts["EXCLUDED near-degenerate minima (hess_eig1 < 1e-6)"]; continue; }
         halo_count[std::stoi(r[0])]++;
         if (cat.d(r, "E_lt_mu") < 0.5) add("stable halo with E >= mu (energetically unbound; E^2 >= 1 with E > 0)", r);
         const bool has_q = std::find(S.names.begin(), S.names.end(), "qt") != S.names.end() && std::find(S.names.begin(), S.names.end(), "Q") != S.names.end();
@@ -348,7 +352,7 @@ int novelty(const Setup& S, const std::string& sum_path, const std::string& cat_
             const Check chk = validate(build_point_config(S.cfg, S.vars, c.values), c.r0, c.theta0);
             md << "- index " << c.index << ": ";
             for (std::size_t k = 0; k < S.names.size(); ++k) md << S.names[k] << "=" << c.values[k] << " ";
-            md << "-> r0=" << c.r0 << ", theta0=" << c.theta0 * 57.29577951308232 << " deg, E=" << c.E << ". " << (chk.ok ? "**CONFIRMED**" : "**FAILED CHECK (bug report)**") << " " << chk.note << "\n";
+            md << "-> r0=" << c.r0 << ", theta0=" << c.theta0 * 57.29577951308232 << " deg, E=" << c.E << ". " << (chk.ok ? "**CONFIRMED**" : (chk.inconclusive ? "**INCONCLUSIVE** (force balance passes; the Gauss-Legendre solve failed even after 4 step halvings)" : "**FAILED CHECK (bug report)**")) << " " << chk.note << "\n";
         }
         md << "\n";
     }

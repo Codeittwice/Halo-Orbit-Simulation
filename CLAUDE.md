@@ -4,7 +4,7 @@ Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`
 Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
 
 ## Current status
-- Stage: **M8 built, results unresolved** (branches m5-halo .. m8-scan, all pushed); M9 optional (needs yes), M10 needs pip (ask). Autonomous mode per the user (docs/AUTONOMOUS_LOG.md). Open gates: conventions.md (kovar2008; Fig 4b not reproduced at L=1), R/Theta derivation, Lorentz sign, dyonic potential, Carter-Penrose layout, novelty-check disagreement (validation_log M8).
+- Stage: **M8 built, novelty candidates partly confirmed** (branches m5-halo .. m8-scan, all pushed); M9 optional (needs yes), M10 needs pip (ask). Autonomous mode per the user (docs/AUTONOMOUS_LOG.md). Open gates: conventions.md (kovar2008; Fig 4b not reproduced at L=1), R/Theta derivation, Lorentz sign, dyonic potential, Carter-Penrose layout, novelty-check disagreement (validation_log M8).
 - Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
 
 ## Standing agreements
@@ -66,7 +66,7 @@ cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Buil
 Creates `dist/` with `bin\*.exe`, `configs\`, `python\viz\`. The executables are standalone (no compiler needed to run them), e.g. `dist\bin\orbit.exe dist\configs\orbit_generic.json out.csv`. `dist/` and `build-release/` are git-ignored; each later stage adds its apps to `apps/CMakeLists.txt` `install(TARGETS ...)`.
 
 ## Open bugs
-- M8: most novelty candidates fail the automatic dynamic confirmation / force-balance re-check (large-r pseudo-halos at theta ~ pi/2; compact halos with large |qt| flagged unbounded although FFT matches). Unresolved: see docs/validation_log.md M8.
+- M8 follow-up: finder gives duplicate roots in flat valleys (hess_eig1 ~ 1e-10, large r); novelty step excludes them. 4 novelty candidates INCONCLUSIVE (Gauss-Legendre solve fails). See docs/validation_log.md.
 
 ## Known risks (PLAN §8)
 - Convention mismatch with Kovář et al. is the top risk. The 2026-12-09 Python prototype with literal parameters (a²=0.6, Q²=0.95, q̃=−5, L=1) gave only an equatorial minimum at r≈1.22 and no halo. Stop and report if it recurs; do not tune parameters.

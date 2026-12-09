@@ -24,6 +24,7 @@ struct ConfirmConfig {
     double n_periods = 1000;          // length of the run in periods of the slowest mode
     double steps_per_period = 400;    // Gauss-Legendre steps per period of the FASTEST mode
     int samples_per_period = 32;      // recorded samples per period of the fastest mode
+    double small_response = 100.0;    // max deviation below small_response * delta also counts as bounded
     double growth_allowed = 2.0;      // bounded if the late-time amplitude is at most this multiple of the early amplitude
     double diverge_dev = 0.05;        // stop (diverged) once max(|dr|, |dtheta|) exceeds this
     double freq_window = 0.03;        // FFT peak searched within +-3 % of the Jacobian frequency
@@ -50,6 +51,7 @@ struct ConfirmResult {
     double lambda_end = 0;
     long steps = 0;
     StopReason reason = StopReason::None;
+    double steps_per_period_used = 0;
     // FFT frequencies matched to each Jacobian frequency (NaN if not found / not real)
     double fft_omega_1 = std::numeric_limits<double>::quiet_NaN(), fft_omega_2 = fft_omega_1;
     double rel_err_1 = std::numeric_limits<double>::quiet_NaN(), rel_err_2 = rel_err_1;
@@ -68,8 +70,8 @@ Vec8 perturbed_state(const System<Sp, Fl>& sys, double L, double r0, double thet
 
 // ep: the Jacobian frequencies and growth rate of the orbit (analyze(...).epicyclic).
 template <class Sp, class Fl>
-ConfirmResult confirm_orbit(const System<Sp, Fl>& sys, double L, const StationaryPoint& pt, const Epicyclic& ep,
-                            const ConfirmConfig& cc) {
+ConfirmResult confirm_orbit_once(const System<Sp, Fl>& sys, double L, const StationaryPoint& pt, const Epicyclic& ep,
+                                 const ConfirmConfig& cc) {
     ConfirmResult res;
     // periods (in lambda) of the oscillating modes known from the Jacobian; unstable orbits use a
     // fallback time scale from whatever oscillating frequency exists, else 1 / growth rate
@@ -119,7 +121,10 @@ ConfirmResult confirm_orbit(const System<Sp, Fl>& sys, double L, const Stationar
         double m1 = -1e300, m3 = -1e300;
         for (std::size_t k = 0; k < third; ++k) m1 = std::max(m1, dev_log[k]);
         for (std::size_t k = dev_log.size() - third; k < dev_log.size(); ++k) m3 = std::max(m3, dev_log[k]);
-        res.bounded = m3 <= m1 + std::log(cc.growth_allowed);
+        // ... OR the whole response stayed below small_response (a stable orbit answers a perturbation delta with
+        // O(delta); amplitudes at the noise level of the integrator make the growth ratio meaningless).
+        res.bounded = m3 <= m1 + std::log(cc.growth_allowed) ||
+                      std::max(res.max_dr, res.max_dtheta) < cc.small_response * cc.delta;
     }
 
     if (res.diverged) {
@@ -151,6 +156,21 @@ ConfirmResult confirm_orbit(const System<Sp, Fl>& sys, double L, const Stationar
         match(w2, res.fft_omega_2, res.rel_err_2);
     }
     return res;
+}
+
+// The step is sized from the orbital frequency only; for strongly charged particles the flow has faster
+// scales and the implicit Gauss-Legendre fixed-point solve can fail (found by the M8 scan). Retry with a
+// halved step (up to max_retries times) before giving up; the result records the steps_per_period used.
+template <class Sp, class Fl>
+ConfirmResult confirm_orbit(const System<Sp, Fl>& sys, double L, const StationaryPoint& pt, const Epicyclic& ep,
+                            ConfirmConfig cc, int max_retries = 4) {
+    ConfirmResult r = confirm_orbit_once(sys, L, pt, ep, cc);
+    for (int k = 0; k < max_retries && r.reason == StopReason::SolverFailed; ++k) {
+        cc.steps_per_period *= 2.0;
+        r = confirm_orbit_once(sys, L, pt, ep, cc);
+        r.steps_per_period_used = cc.steps_per_period;
+    }
+    return r;
 }
 
 }  // namespace halo

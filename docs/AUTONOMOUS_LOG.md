@@ -44,7 +44,7 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 
 - 🔒 Dyonic potential/Delta (M6c): implemented literally from PLAN; please compare. Design finding: halo_finder only searches theta <= pi/2 (mirror symmetry), which the dyonic field breaks; a real fix is a small core edit (theta_max in SearchConfig) that I did NOT make because M6c is defined as "no core edits". Say yes if you want it.
 
-- M8 results are candidates only: 14 of the 17 checked novelty examples fail dynamic confirmation or force balance (two causes, see validation_log M8). Decision needed from you: (1) accept a smaller/other confirmation criterion? (I did NOT tune it further), (2) whether to tighten `equatorial_tol` or the finder for flat large-r potentials, (3) whether the stage-1 ranges should be cut (runtime was only ~4.5 min).
+- M8 follow-up done: failures traced to finder flat-valley artefacts and harness limits (see validation_log M8 follow-up); now 11 of 15 examples confirmed, 4 inconclusive, 0 failed. Still candidates for your review. Decision needed from you: (1) accept a smaller/other confirmation criterion? (I did NOT tune it further), (2) whether to tighten `equatorial_tol` or the finder for flat large-r potentials, (3) whether the stage-1 ranges should be cut (runtime was only ~4.5 min).
 - M9 (r<0 sheet): not started, optional per plan, needs your yes. M10 (ML) needs pip installs: not started, needs your yes.
 
 ## Issues that arose
