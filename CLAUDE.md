@@ -4,7 +4,7 @@ Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`
 Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
 
 ## Current status
-- Stage: **M8 built, novelty candidates partly confirmed** (branches m5-halo .. m8-scan, all pushed); M9 optional (needs yes), M10 needs pip (ask). Autonomous mode per the user (docs/AUTONOMOUS_LOG.md). Open gates: conventions.md (kovar2008; Fig 4b not reproduced at L=1), R/Theta derivation, Lorentz sign, dyonic potential, Carter-Penrose layout, novelty-check disagreement (validation_log M8).
+- Branches: all stages merged into `main` (user yes, 2026-12-09); stage branches kept. Stage: **M8 built, novelty candidates partly confirmed** (branches m5-halo .. m8-scan, all pushed); M9 optional (needs yes), M10 needs pip (ask). Autonomous mode per the user (docs/AUTONOMOUS_LOG.md). Open gates: conventions.md (kovar2008; Fig 4b not reproduced at L=1), R/Theta derivation, Lorentz sign, dyonic potential, Carter-Penrose layout, novelty-check disagreement (validation_log M8).
 - Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
 
 ## Standing agreements
