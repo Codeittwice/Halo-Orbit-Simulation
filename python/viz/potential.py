@@ -21,7 +21,7 @@ def load_grid(path):
     meta = json.load(open(path + ".json"))
     nr = len(np.unique(d["r"]))
     nt = len(d) // nr
-    if nr * nt != len(d) or d["r"][0] == d["r"][1]:
+    if nr * nt != len(d) or d["r"][0] != d["r"][1]:
         raise ValueError("expected a full grid with r as the slow index (as written by potential_map)")
     shape = (nr, nt)
     return {k: d[k].reshape(shape) for k in d.dtype.names}, meta
@@ -53,6 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--halo-csv", help="output of apps/halo: mark exact stationary points (min o, saddle x, max ^)")
     ap.add_argument("--raw", action="store_true", help="plot in (r, theta) instead of (rho, z)")
     a = ap.parse_args()
     g, meta = load_grid(a.csv)
@@ -81,6 +82,19 @@ def main():
         ax.set_xlabel("r [M]")
         ax.set_ylabel(r"$\theta$")
         ax.invert_yaxis()
+    if a.halo_csv:
+        h = np.genfromtxt(a.halo_csv, delimiter=",", names=True)
+        h = np.atleast_1d(h)
+        if h.dtype.names is None or h.size == 0:  # header-only CSV: no stationary points
+            h = np.zeros(0, dtype=[("type", float), ("r0", float), ("theta0", float)])
+        mk = {0: ("o", "gold", "min (finder)"), 1: ("^", "red", "max (finder)"), 2: ("X", "white", "saddle (finder)")}
+        for code, (m, c, lab) in mk.items():
+            sel = h["type"] == code
+            if not sel.any():
+                continue
+            rr, tt = h["r0"][sel], h["theta0"][sel]
+            xs, ys = (rr, tt) if a.raw else (np.sqrt(rr**2 + spin**2) * np.sin(tt), rr * np.cos(tt))
+            ax.plot(xs, ys, m, color=c, mec="k", ms=10, label=lab, zorder=5)
     p = cfg["particle"]
     ax.set_title(rf"$E_\mathrm{{eff}}$: a={spin:.3g}, q̃={p['qt']}, L={p['L']}  (forbidden: {meta['forbidden_cells']} cells)")
     ax.legend(loc="upper right", fontsize=8)

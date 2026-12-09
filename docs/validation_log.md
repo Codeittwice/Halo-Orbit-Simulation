@@ -165,3 +165,46 @@ Linux/WSL/MinGW; notebooks 02/03 not executed; the Carter-Penrose diagrams (user
 Fixed: (1, HIGH) `Scalar(NaN)` gave a dual with derivative 0, so in forbidden cells gradient and Hessian were 0 (read as "stationary": could yield a bogus circular orbit or a spurious ISCO): E_eff now returns NaN with NaN derivatives (`nan_like`), tested; (2) the PLAN 1.4 debug assert `p^t > 0` was missing: added in E_eff (double path); (3) the viz mirror of the equator column is now only applied if theta_max = pi/2, and grid shape is validated; (4) missing `<algorithm>` (GCC would fail); (5) potential_map: theta limits now required, no 1e300 sentinel, `a` fallback documented; (6) magic numbers L_start, isco_tol moved to `CircularSearch`. New tests: forbidden cells NaN, find_isco returns nothing when no stable orbit in the window, bisect edge cases, and an independent check for charged a != 0: E_eff satisfies [(r^2+a^2)E - aL - qQr]^2 = Delta(mu^2 r^2 + (L-aE)^2) (closed form from R at p_r = p_theta = 0), which checks the sign of q A_phi.
 Not fixed, recorded: for charged particles several L roots can exist at one r (the scan returns the smallest |L|; roots closer than the L step are missed; a miss makes find_isco give up quietly: acceptable for neutral limit tests, revisit if charged ISCOs are needed); embedding integral in viz uses a left Riemann sum and joins non-adjacent pieces; light-cone slope only valid at dphi=0; no tests of CSV/sidecar contents; debug-build assert not exercised (only the RelWithDebInfo preset was run).
 Final: 69 tests pass.
+
+## M5: Halo finder and stability (2026-12-09, Windows MSVC 19.50 + Ninja only)
+
+Tests: 76 pass (new: `tests/test_halo_finder.cpp`, 7 cases). Gate status: `kovar2008` convention still NOT implemented (docs/conventions.md is the user's); everything below is in the INTERNAL convention (PLAN §1.1).
+
+| Check | Expected from | Result |
+|---|---|---|
+| Neutral Kerr circular orbit found as equatorial minimum; E | Bardeen et al. closed forms | r within 1e-9, E within 1e-10; no off-equator points (neutral: no halos) |
+| Epicyclic frequencies (flow Jacobian) a = 0, 0.5, 0.9; r = 8, 12 | Kato/Okazaki closed forms w_r^2, w_theta^2 (coordinate time = omega / p^t) | within 1e-8 (validates nested duals, Jacobian, assignment) |
+| R, R', Theta, Theta' at those orbits | 0 | normalised residual < 1e-10 |
+| Schwarzschild L=4: orbits at r=4 (saddle) and r=12 (min) | r^2/(r-3) = 16 | both found, classified correctly, r=4 not purely imaginary |
+| No stationary point when none exists (neutral, L=0) | theory | none |
+| CONSTRUCTED off-equator orbit: a=0.3, Q=0.9, target (r,theta)=(1.5,0.7), (q~, L) solved from grad = 0 | construction | found within 1e-6; type saddle; residual_max < 1e-9 (measured ~5e-16) |
+| hessian_eigenvalues / classify; E2_lt_1 | analytic 2x2 cases; E<1 and E>1 cases | pass (added after two mutants survived) |
+
+Mutation testing: 10 mutations, 8 killed at first (classify, Newton sign, J rows x2, dedupe OR, no-|grad| seeds, omega swap, equatorial flag); 2 SURVIVED (Hessian off-diagonal dropped; E2_lt_1 reversed): tests added for both, both now killed (76/76 restored).
+
+### SCIENTIFIC FINDING (needs your judgement; nothing tuned)
+PLAN §8 literal parameters (a^2=0.6, Q^2=0.95, q~=-5), internal convention, C++ finder, scanning L:
+- L = 1.0 (the PLAN value): only an equatorial minimum (r=1.2219, E=-1.5452): reproduces the earlier Python prototype (r~1.22, E~-1.55). So Fig. 4b is NOT reproduced literally.
+- BUT for L < L_crit (between 0.94 and 0.95) a pair of mirror stable HALO minima exists and the equatorial point is a saddle: a pitchfork bifurcation. Examples: L=0.5: halo min r=1.1119, theta=39.7 deg, E=-1.8723, eigenvalues of Hessian 0.59, 3.24, flow Jacobian purely imaginary, w_r=0.549, w_theta=0.312 (coordinate time), residuals 7e-16; L=0.9: theta=74.5 deg. As L -> L_crit: theta -> 90 deg, w_theta -> 0. For L -> 0.05 theta -> 10 deg.
+- So the literal L=1 sits ~6% above the bifurcation. A small convention difference (scale of L~, q~, or e^2) would put Fig. 4b inside the halo region. Cannot be decided without conventions.md (the user's gate). Figures: data/m5/fig/{potential_L05,bifurcation}.png.
+- Coarse (q~, L) scan at a^2=0.6, Q^2=0.95 (9 q~ values x 9 L values): 28 of 81 cases had an off-equator minimum, all for q~ <= -5 (attractive charge), none for q~ >= 0 in that scan. Off-equator BALANCE points with q~ > 0 also exist at other (a, Q) but all those found were saddles with E > 1.
+- At a^2=0.6, Q^2=0.95, balance near q~ = M/Q (about 1.026) is a degenerate, nearly flat family (Jacobian ~0): not an isolated halo.
+
+### Issues during M5
+- A test construction (solve for q~, L at target (2.0, 1.0)) failed first because that target has no isolated balance; replaced by (1.5, 0.7) at a=0.3, Q=0.9, found by exploration (scratch code deleted).
+- My own grid-shape check in viz/potential.py was inverted (introduced while fixing an M4 review finding) and caught immediately by running the figure.
+- Wrong shell syntax once (PowerShell here-string in Bash) left stray '@' lines in the M4 commit message: cosmetic, not rewritten (no force-push).
+
+### NOT verified (M5)
+Linux/WSL; dynamic confirmation of any halo (that is M6); `--trace` output format not used by a plot yet; Newton-animation and Hessian eigen-ellipse viz items not done; reviewer pending (below).
+
+### M5 independent review (read-only agent): Jacobian derivation, Kerr closed forms and pitchfork plausibility confirmed; real defects fixed
+Reviewer extrapolated omega_theta^2(L) from my scan to L_crit ~ 0.9435 (consistent with my 0.94-0.95). Fixed:
+(1, HIGH) omega_r/omega_theta assignment broke when only ONE oscillating pair existed (unstable orbits): duplicate values or NaN depending on roundoff (visible in my own L-scan rows). Now each slot gets a distinct pair, a missing pair is NaN; test added (Schwarzschild r=4: omega_r NaN, omega_theta = r^-1.5 to 1e-8);
+(2) labels for mixed (off-equator) modes are by dominant eigenvector weight (documented; the SET of frequencies is exact);
+(3) R(r0) = 0 and Theta(theta0) = 0 are identities by construction; `residual_max` now uses only the independent R' and Theta' (the force-balance conditions); doc corrected;
+(4) E2_lt_1 is not meaningful for E < 0: added `E_lt_mu` (E < mu) column; doc reworded ("two stability checks agree" is not independent physics; "stable" = linearly stable in the reduced flow);
+(5) bifurcation.py bucketed off-equator saddles wrongly: fixed; halo_saddles counted; max_halvings/armijo now read from config; dead code in qscan.py removed; header-only CSV guard in potential.py.
+New independent test: at the off-equator halo minimum (a^2=0.6, Q^2=0.95, q~=-5, L=0.5) the two frequencies squared equal the eigenvalues of diag(g^rr, g^thth) * p^t * Hess(E_eff) (derived by differentiating the mass shell twice) to 1e-8, using no flow Jacobian: this validates the halo frequencies, not only the equatorial ones. The same test asserts E_lt_mu true and E2_lt_1 false (E = -1.87).
+Not fixed, recorded: seeds exclude the theta_min row, r edge rows and cells next to forbidden cells, so roots with theta < 0.05 or within one grid cell (about 0.9 deg) of the equator wall can be missed (a near-bifurcation halo shows up as the equatorial saddle); r < 0 not searched; absolute grad_tol 1e-12 may be below roundoff in extreme parameters; no regularisation for a nearly singular Hessian at the bifurcation; degenerate frequency pairs can give max_abs_re ~ sqrt(eps).
+Final: 78 tests pass.

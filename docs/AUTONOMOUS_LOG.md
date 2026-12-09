@@ -22,7 +22,7 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 | M2 dual numbers | done, user-reviewed | m2-dual | |
 | M3 integrators | done, user-reviewed | m3-integrators | VS + release preset added |
 | M4 effective potential | done (reviewed by agent, mutation-tested, 69 tests) | m4-potential | awaiting user look; not blocking |
-| M5 halo finder | not started | | gate: conventions.md |
+| M5 halo finder | done (reviewed, 10+2 mutations killed, 78 tests); Fig 4b literal NOT reproduced, halo family found at L < 0.94 | m5-halo | gate: conventions.md open |
 | M6 / M6b / M6c | not started | | M6b gate: Lorentz sign; M6c gate: dyonic potential |
 | M7 Li control | not started | | |
 | M8 scan | not started | | gate: runtime estimate |
@@ -34,6 +34,9 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 
 ## Needs your confirmation (high stakes / only you can settle)
 - 🔒 Your own derivation of R and Θ (M3 gate) is still open. R, Θ, K are implemented as written in PLAN §1.3 and used only as checks.
+
+## Needs your confirmation (added during M5)
+- 🔒 conventions.md (Kovar 2008 Sec. 2) is still empty, so `kovar2008` is not implemented and Fig. 4b is not reproduced literally. FINDING: with the literal parameters (a^2=0.6, Q^2=0.95, q~=-5) in the internal convention, halo minima exist for L < L_crit (about 0.94) and the PLAN value L = 1 is ~6% past the bifurcation. A small convention difference (scale of L~, q~ or e^2) would place Fig. 4b inside the halo region. Please compare with Kovar's definitions (see docs/validation_log.md, M5 section, and data/m5/fig/bifurcation.png).
 
 ## Issues that arose
 - M4: reviewer found NaN->derivative-0 bug in forbidden cells (fixed + tested). A test input (r=8 for a=0.9 retrograde, inside the ISCO) was wrong, not the code.
@@ -47,3 +50,9 @@ to the next stage." (Also: make the project easy to run/debug in Visual Studio a
 - effective_potential.hpp, rootfind.hpp, apps/potential_map, viz/potential.py, viz/spacetime.py, docs/explain/effective_potential.md, notebooks 02 and 03, configs/m4_*.json.
 - 69 tests pass. 8/8 mutations killed. Acceptance (Schwarzschild ISCO, Kerr BPT ISCO a=0.3/0.5/0.9 both senses, 100-orbit circular stability <1e-8, turning points <1e-8) all met without tolerance changes.
 - Not done: Carter-Penrose diagrams (needs your layout check; deferred to the viz pass, listed under Needs your confirmation).
+
+### M5 (finished)
+- halo_finder.hpp, stability.hpp, apps/halo (+ --trace), configs (kovar_fig4b_literal, halo_demo_saddle, m5_potential_L05), viz (potential overlay, bifurcation), tools (qscan, lscan), docs/explain/halo_finder.md.
+- 78 tests; frequencies validated against Kerr closed forms (equator) and against an E_eff-Hessian route (off-equator halo).
+- KEY RESULT: pitchfork bifurcation at L_crit ~ 0.943 for a^2=0.6, Q^2=0.95, q~=-5; stable halo minima for L < L_crit.
+- Open: Fig. 4b acceptance ("Hristo signs off visually") waits for you and for conventions.md.

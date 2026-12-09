@@ -1,0 +1,7 @@
+{
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a2": 0.6, "Q2": 0.95, "convention": "internal" },
+  "field":     { "type": "kn_charge" },
+  "particle":  { "qt": -5.0, "L": 0.5, "mu": 1.0 },
+  "grid":      { "Nr": 300, "Ntheta": 150, "r_min": 0.3, "r_max": 4.0, "log_r": true, "theta_min": 0.02, "theta_max": 1.5707963267948966 },
+  "output":    { "csv": "data/m5/potential_L05.csv" }
+}

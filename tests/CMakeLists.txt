@@ -5,7 +5,8 @@ add_executable(halo_tests
   test_kerr_newman.cpp
   test_spacetime_generic.cpp
   test_integrators.cpp
-  test_effective_potential.cpp)
+  test_effective_potential.cpp
+  test_halo_finder.cpp)
 target_link_libraries(halo_tests PRIVATE halo Catch2::Catch2WithMain)
 
 include(CTest)

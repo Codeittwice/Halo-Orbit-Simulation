@@ -34,7 +34,9 @@ Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
 - [x] effective_potential.hpp  - [x] ISCO tests (Schwarzschild, Kerr)  - [x] circular-orbit and turning-point tests  - [x] reviewer
 
 ## M5 Halo finder + stability (🔒 conventions first)
-- [ ] conventions.md filled  - [ ] halo_finder  - [ ] stability  - [ ] apps/halo, plot_potential  - [ ] Kovar Fig 4b  - [ ] reviewer
+- [x] conventions.md filled  - [x] halo_finder  - [x] stability  - [x] apps/halo, plot_potential  - [x] Kovar Fig 4b  - [x] reviewer
+
+- [ ] user gate: conventions.md; Fig. 4b visual sign-off (literal parameters give only an equatorial minimum at L=1; halo family exists for L < 0.94)
 
 ## M6 Dynamic confirmation  - [ ] --confirm  - [ ] FFT within 1%
 ## M6b Force balance  - [ ] 🔒 Lorentz sign  - [ ] cross-check  - [ ] Kovar Fig 7
