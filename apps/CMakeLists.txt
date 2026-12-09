@@ -5,3 +5,13 @@ target_compile_definitions(inspect PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
 
 add_executable(dual_trace dual_trace.cpp)
 target_link_libraries(dual_trace PRIVATE halo)
+
+add_executable(orbit orbit.cpp)
+target_link_libraries(orbit PRIVATE halo)
+target_compile_definitions(orbit PRIVATE HALO_GIT_HASH="${HALO_GIT_HASH}")
+
+# `cmake --install build-release` copies the executables and example configs to dist/
+# (a self-contained folder: no compiler or dependencies needed to run them).
+install(TARGETS inspect orbit dual_trace RUNTIME DESTINATION bin)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/configs/ DESTINATION configs)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/python/ DESTINATION python FILES_MATCHING PATTERN "*.py")
