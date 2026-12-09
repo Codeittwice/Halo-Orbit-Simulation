@@ -1,0 +1,4 @@
+{
+  "spacetime": { "type": "kerr_newman", "M": 1.0, "a": 0.5, "Q": 0.3 },
+  "field":     { "type": "kn_charge" }
+}
