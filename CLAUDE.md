@@ -4,7 +4,7 @@ Source of truth: [PLAN.md](PLAN.md) (copy with ticked checklist in `docs/plans/`
 Work style: the `/my-workflow` skill (staged, gated, verified, logged in the repo).
 
 ## Current status
-- Stage: **M0 scaffold done, awaiting user review** (branch `m0-scaffold`). Next: M1. See checklist in `docs/plans/CHECKLIST.md`.
+- Stage: **M1 done, awaiting user review** (branch `m1-metric`, based on `m0-scaffold`). Next: M2 dual numbers. See checklist in `docs/plans/CHECKLIST.md`.
 - Rule: stop after every stage, report (built / verified / **not verified** / questions / how to test by hand), wait for the green light.
 
 ## Standing agreements
@@ -42,6 +42,14 @@ From plain PowerShell, one line (VS 18 Community):
 ```
 cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" && cmake --preset msvc-ninja && cmake --build build && ctest --test-dir build --output-on-failure'
 ```
+Inspect and figures (from the repo root, after building):
+```
+build\apps\inspect.exe point configs\kn_naked.json 1.5 1.0 data\m1\point.json
+build\apps\inspect.exe grid configs\kn_naked.json 300 200 0.02 6.0 data\m1\grid.csv
+cd python
+python -m viz.matrices --json ../data/m1/point.json --out ../data/m1/fig/matrices.png
+python -m viz.diagnostics --csv ../data/m1/grid.csv --out ../data/m1/fig/diagnostics.png
+```
 Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not verified yet.**
 
 ## Open bugs
@@ -52,4 +60,7 @@ Linux/WSL: same presets, with a system g++ and the `-G Ninja` generator. **Not v
 
 ## Lessons
 - The plain PowerShell PATH has no compiler; always go through `vcvars64.bat` (it prints a harmless `vswhere.exe not recognized` line).
+- PowerShell `>` redirection writes UTF-16 with a BOM; apps take an output-file argument instead. Do not rebuild from Git Bash with `cmd //c ... &` (it silently did not rebuild once and made a mutation test look blind). After restoring a file with `Copy-Item`, touch it (old mtime = Ninja skips the rebuild).
+- Passing tests on first try is not proof: mutate the code and check they fail (done for M1, see validation_log).
+- Field and metric share a, Q through one config block (`inherit_params` in registry.hpp), so the numbers have one source.
 - Eigen 3.4 emits warning C5054 under MSVC 19.50; include it as SYSTEM, do not silence our own warnings.

@@ -12,8 +12,10 @@ Source: [PLAN.md](PLAN.md). Rule: stop after each stage for review.
 - [ ] report, user green light
 
 ## M1 Metric + units
-- [ ] units.hpp  - [ ] kerr_newman.hpp  - [ ] kn_charge.hpp  - [ ] registry lines
-- [ ] tests (g g^-1, limits, symmetry)  - [ ] apps/inspect + heatmaps
+- [x] units.hpp  - [x] kerr_newman.hpp  - [x] kn_charge.hpp  - [x] registry lines
+- [x] tests (g g^-1, limits, symmetry, units, generic)  - [x] mutation test of the tests
+- [x] apps/inspect (point, grid + sidecar)  - [x] heatmaps + diagnostics, looked at
+- [ ] user review / green light for M2
 
 ## M2 Dual numbers
 - [ ] dual.hpp  - [ ] tests  - [ ] explain + notebook 01  - [ ] reviewer
