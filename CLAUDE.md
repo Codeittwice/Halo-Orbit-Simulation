@@ -86,3 +86,5 @@ Creates `dist/` with `bin\*.exe`, `configs\`, `python\viz\`. The executables are
 - A confirm criterion that is not scale-aware gives false negatives: judge boundedness by amplitude growth, not by a fixed multiple of delta (M8).
 - E^2 < 1 is meaningless for E < -mu; use E < mu for "bound" (M5 review, M8).
 - On this machine PowerShell scripts need `-ExecutionPolicy Bypass`.
+
+- Standalone explorer: open `app/halo_explorer.html` (or `dist/halo_explorer.html`) in any browser, no server. Edit `app/core.js` / `app/template.html`, then `python app/build.py`. The JS core is a finite-difference port of the C++ (halo preset reproduces r=1.11193, theta=0.692663, E=-1.87231); the C++ stays the validated reference.

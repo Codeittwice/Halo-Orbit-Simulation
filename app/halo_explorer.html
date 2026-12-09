@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Halo orbit explorer (Kerr-Newman)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#14171c;--panel:#1d2129;--ink:#e6e9ef;--mute:#9aa3b2;--line:#2c323d;--acc:#6aa9ff}
+@media (prefers-color-scheme: light){:root{--bg:#f4f5f7;--panel:#fff;--ink:#1b1f27;--mute:#5b6473;--line:#d9dde4;--acc:#1f6feb}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:12px 18px;border-bottom:1px solid var(--line)}h1{font-size:17px;margin:0}header p{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+main{display:grid;grid-template-columns:300px minmax(380px,1fr) 360px;gap:14px;padding:14px;align-items:start}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 8px}
+label{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}label b{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%}select,button{width:100%;margin-top:8px;padding:7px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+button{cursor:pointer;background:var(--acc);color:#fff;border:0;font-weight:600}button.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+canvas{width:100%;height:auto;display:block;border-radius:6px;background:#000}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}tr.sel{background:color-mix(in srgb,var(--acc) 22%,transparent)}tr[data-i]{cursor:pointer}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.verdict{margin:10px 0;padding:10px 12px;border-radius:6px;border:1px solid var(--line);font-size:14px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.explain{font-size:13px;color:var(--ink)}.explain h3{font-size:13px;margin:12px 0 4px}.explain p{margin:6px 0}details.explain{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer}
+.note{color:var(--mute);font-size:12px;margin-top:8px}.warn{color:#e6a23c}.ok{color:#4cc38a}
+</style></head><body>
+<header><h1>Halo orbit explorer &mdash; charged particle around a Kerr&ndash;Newman object</h1>
+<p>Everything runs in this page (no server). Physics ported from the C++ project (PLAN &sect;1.2, &sect;1.4, &sect;4). The C++ programs remain the validated reference.</p></header>
+<main>
+<section class="card"><h2>Parameters (M = 1, &mu; = 1)</h2>
+<label>a (spin) <b id="va"></b></label><input id="a" type="range" min="0" max="2" step="0.005">
+<label>Q (charge of the hole) <b id="vQ"></b></label><input id="Q" type="range" min="0" max="2" step="0.005">
+<label>P (magnetic charge, dyonic) <b id="vP"></b></label><input id="P" type="range" min="0" max="1.5" step="0.01">
+<label>q&#771; = q/m of the particle <b id="vqt"></b></label><input id="qt" type="range" min="-12" max="12" step="0.05">
+<label>L (angular momentum) <b id="vL"></b></label><input id="L" type="range" min="-6" max="6" step="0.01">
+<label>view radius <b id="vR"></b></label><input id="R" type="range" min="1" max="30" step="0.5">
+<label>search r<sub>max</sub> <b id="vrmax"></b></label><input id="rmax" type="range" min="2" max="40" step="0.5">
+<select id="preset"><option value="">Presets&hellip;</option>
+<option value="halo">Halo orbits (a&sup2;=0.6, Q&sup2;=0.95, q&#771;=&minus;5, L=0.5)</option>
+<option value="fig4b">Same, L=1 (PLAN &sect;8: no halo, bifurcation just passed)</option>
+<option value="kerr">Neutral Kerr (a=0.5, L=3.5): equatorial orbits only</option>
+<option value="dyon">Dyonic: a=0, P=0.6, q&#771;=&minus;1, L=&minus;4</option></select>
+<div class="note" id="status"></div>
+<details class="explain" open><summary><b>What do the sliders mean?</b></summary>
+<p><b>a</b>: how fast the central object spins (0 = not at all).<br><b>Q</b>: its electric charge.<br><b>P</b>: a magnetic charge (an extra &ldquo;monopole&rdquo; ingredient; 0 = ordinary).<br><b>q&#771;</b>: the particle&rsquo;s charge per unit mass. Negative = attracted to a positive Q, positive = repelled.<br><b>L</b>: how much the particle swirls around the axis (sign = direction).<br><b>view radius</b>: zoom of the picture. <b>search r<sub>max</sub></b>: how far out we look for orbits.</p>
+<p>Units: the object&rsquo;s mass M = 1; distances are in units of M.</p></details>
+<div class="note">Colour = E<sub>eff</sub>(r,&theta;) in the meridional plane (&rho;,z), dark grey = forbidden (D&lt;0). Markers: <span class="dot" style="background:#4cc38a"></span>minimum (stable) <span class="dot" style="background:#ff6b6b"></span>maximum <span class="dot" style="background:#f2c14e"></span>saddle. Halo = off the equator.</div>
+</section>
+<section class="card"><h2>Effective potential and orbit</h2><canvas id="cv" width="760" height="760"></canvas>
+<div id="verdict" class="verdict"></div>
+<div class="explain"><h3>How to read this picture</h3>
+<p><b>Think of a landscape.</b> The particle is a ball rolling on hills and valleys. The colours show its <i>energy</i> at every position: purple = low (a valley), yellow = high (a hill). Balls like to settle at the bottom of a valley.</p>
+<p><b>The axes.</b> We look at a slice through space containing the spin axis. Up/down is the height <i>z</i> along the axis; sideways is the distance &rho; from the axis. The right half is mirrored on the left because the situation is the same all the way round the axis. The white dots are the ring singularity of the spinning object. The horizontal line in the middle is the &ldquo;equator&rdquo;.</p>
+<p><b>Dark grey</b> = places the particle cannot be (not enough energy to exist there).</p>
+<p><b>The coloured dots</b> are places where the particle can move on a perfect circle around the axis and stay there:<br>
+<span class="dot" style="background:#4cc38a"></span><b>green</b> = bottom of a valley: nudge it and it just wobbles back (<i>stable</i>).<br>
+<span class="dot" style="background:#ff6b6b"></span><b>red</b> = top of a hill: any nudge and it falls off (unstable).<br>
+<span class="dot" style="background:#f2c14e"></span><b>yellow</b> = a mountain pass: stable in one direction, unstable in the other.</p>
+<p><b>Why &ldquo;halo&rdquo; is special.</b> Normally orbits around a spinning object lie flat in the equator plane (the horizontal line). A <b>halo orbit</b> is a dot that is <i>above or below</i> that line: the particle circles the axis while floating off the plane, held there by a balance of gravity, the object&rsquo;s electric charge and the spin. A <b>green dot off the line = a stable halo orbit</b>, which is what this project looks for.</p>
+<p><b>The &ldquo;Simulate orbit&rdquo; button</b> gives the particle a tiny push and follows it (white line). Stays near the dot = stable; runs away = unstable.</p></div>
+<div class="note" id="orbitinfo">Pick a point in the table, then &ldquo;Simulate orbit&rdquo; (perturbs p<sub>r</sub> by 10<sup>-3</sup> and integrates; a stable orbit stays near the marker, an unstable one runs away).</div></section>
+<section class="card"><h2>Stationary points of E<sub>eff</sub></h2>
+<table id="tbl"><thead><tr><th></th><th>type</th><th>r</th><th>&theta;&deg;</th><th>E</th></tr></thead><tbody></tbody></table>
+<button id="sim">Simulate orbit from selected point</button><button id="clr" class="sec">Clear orbit</button>
+<div class="note" id="detail"></div></section>
+</main>
+<script>
+// core.js: the Kerr-Newman (and dyonic) effective-potential physics in plain JavaScript.
+// A faithful port of include/halo/{spacetimes/kerr_newman,fields/kn_charge,fields/kn_dyonic,effective_potential,halo_finder}.hpp
+// (PLAN sections 1.2, 1.4, 4). Derivatives here are central finite differences (the C++ uses dual numbers);
+// this page is for exploring, the C++ programs are the validated reference.
+"use strict";
+
+function makeSystem(p) {
+  // p: {a, Q, P, qt, L, mu, M}
+  return { a: p.a, Q: p.Q, P: p.P || 0, qt: p.qt, L: p.L, mu: p.mu || 1, M: p.M || 1 };
+}
+
+// inverse metric and potential at (r, theta)
+function fields(S, r, th) {
+  const s = Math.sin(th), c = Math.cos(th), s2 = s * s;
+  const a = S.a, Qe2 = S.Q * S.Q + S.P * S.P;
+  const sig = r * r + a * a * c * c;
+  const delta = r * r - 2 * S.M * r + a * a + Qe2;
+  const tm = 2 * S.M * r - Qe2;
+  const r2a2 = r * r + a * a;
+  const sd = sig * delta;
+  return {
+    gtt: -(r2a2 * r2a2 - delta * a * a * s2) / sd,          // g^tt
+    gtp: -(a * tm) / sd,                                    // g^t phi
+    gpp: (delta - a * a * s2) / (sd * s2),                  // g^phi phi
+    grr: delta / sig,                                       // g^rr
+    gthth: 1 / sig,                                         // g^theta theta
+    At: -(S.Q * r + S.P * a * c) / sig,                     // A_t
+    Ap: (S.Q * r * a * s2 + S.P * r2a2 * c) / sig,          // A_phi
+    delta, sig,
+  };
+}
+
+// E_eff(r, theta; L), PLAN 1.4. NaN where D < 0.
+function Eeff(S, r, th) {
+  const f = fields(S, r, th), q = S.qt * S.mu;
+  const piphi = S.L - q * f.Ap, b = f.gtp * piphi;
+  const D = b * b - f.gtt * (f.gpp * piphi * piphi + S.mu * S.mu);
+  if (!(D >= 0)) return NaN;
+  return -q * f.At - (Math.sqrt(D) - b) / f.gtt;
+}
+
+function gradE(S, r, th) {
+  const hr = 1e-6 * Math.max(1, r), ht = 1e-6;
+  return [(Eeff(S, r + hr, th) - Eeff(S, r - hr, th)) / (2 * hr),
+          (Eeff(S, r, th + ht) - Eeff(S, r, th - ht)) / (2 * ht)];
+}
+
+function hessE(S, r, th) {
+  const hr = 1e-4 * Math.max(1, r), ht = 1e-4;
+  const e0 = Eeff(S, r, th);
+  const err = Eeff(S, r + hr, th) - 2 * e0 + Eeff(S, r - hr, th);
+  const ett = Eeff(S, r, th + ht) - 2 * e0 + Eeff(S, r, th - ht);
+  const ert = (Eeff(S, r + hr, th + ht) - Eeff(S, r + hr, th - ht) - Eeff(S, r - hr, th + ht) + Eeff(S, r - hr, th - ht)) / 4;
+  return { rr: err / (hr * hr), rt: ert / (hr * ht), tt: ett / (ht * ht) };
+}
+
+function eig2(h) {
+  const mean = 0.5 * (h.rr + h.tt), rad = Math.hypot(0.5 * (h.rr - h.tt), h.rt);
+  return [mean - rad, mean + rad];
+}
+
+function classify(e1, e2) {
+  const scale = Math.max(Math.abs(e1), Math.abs(e2));
+  if (Math.abs(e1) <= 1e-9 * scale) return "degenerate";
+  if (e1 > 0) return "min";
+  if (e2 < 0) return "max";
+  return "saddle";
+}
+
+// damped Newton on grad E = 0 inside the box (halo_finder.hpp newton_refine)
+function newton(S, r, th, box) {
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  let g = gradE(S, r, th), gn = Math.hypot(g[0], g[1]);
+  if (!isFinite(gn)) return null;
+  for (let it = 0; it < 80 && gn >= 1e-8; it++) {
+    const h = hessE(S, r, th), det = h.rr * h.tt - h.rt * h.rt;
+    if (!isFinite(det) || det === 0) return null;
+    const dr = -(h.tt * g[0] - h.rt * g[1]) / det, dt = -(-h.rt * g[0] + h.rr * g[1]) / det;
+    let alpha = 1, ok = false;
+    for (let k = 0; k < 30; k++, alpha *= 0.5) {
+      const rn = clamp(r + alpha * dr, box.rmin, box.rmax), tn = clamp(th + alpha * dt, box.tmin, Math.PI - box.tmin);
+      const gnew = gradE(S, rn, tn), gnn = Math.hypot(gnew[0], gnew[1]);
+      if (isFinite(gnn) && gnn < (1 - 1e-4 * alpha) * gn) { r = rn; th = tn; g = gnew; gn = gnn; ok = true; break; }
+    }
+    if (!ok) return null;
+  }
+  if (gn >= 1e-8) return null;
+  const e = eig2(hessE(S, r, th));
+  return { r, theta: th, E: Eeff(S, r, th), e1: e[0], e2: e[1], type: classify(e[0], e[1]),
+           equatorial: Math.abs(th - Math.PI / 2) < 1e-6, grad: gn };
+}
+
+// all stationary points in the box; theta over the FULL range (works for fields without mirror symmetry)
+function findPoints(S, box, Nr = 120, Nt = 91) {
+  const rs = [], ts = [];
+  for (let i = 0; i < Nr; i++) rs.push(box.rmin * Math.pow(box.rmax / box.rmin, i / (Nr - 1)));
+  for (let j = 0; j < Nt; j++) ts.push(box.tmin + (Math.PI - 2 * box.tmin) * j / (Nt - 1));
+  const E = new Float64Array(Nr * Nt), G = new Float64Array(Nr * Nt);
+  for (let i = 0; i < Nr; i++) for (let j = 0; j < Nt; j++) {
+    const e = Eeff(S, rs[i], ts[j]); E[i * Nt + j] = e;
+    if (isFinite(e)) { const g = gradE(S, rs[i], ts[j]); G[i * Nt + j] = Math.hypot(g[0], g[1]); } else G[i * Nt + j] = NaN;
+  }
+  const seeds = [];
+  for (const F of [E, G]) for (let i = 1; i < Nr - 1; i++) for (let j = 1; j < Nt - 1; j++) {
+    const c = F[i * Nt + j]; if (!isFinite(c)) continue;
+    let low = true;
+    for (let di = -1; di <= 1 && low; di++) for (let dj = -1; dj <= 1; dj++) {
+      if (!di && !dj) continue;
+      const n = F[(i + di) * Nt + j + dj]; if (!isFinite(n) || n <= c) { low = false; break; }
+    }
+    if (low) seeds.push([rs[i], ts[j]]);
+  }
+  const found = [];
+  for (const [r0, t0] of seeds) {
+    const p = newton(S, r0, t0, box); if (!p) continue;
+    if (!found.some(q => Math.abs(q.r - p.r) < 1e-5 * Math.max(1, p.r) && Math.abs(q.theta - p.theta) < 1e-5)) found.push(p);
+  }
+  found.sort((x, y) => x.r - y.r);
+  return found;
+}
+
+// ---- orbit integration (reduced flow on (r, theta, p_r, p_theta) at fixed E, L) -----------------
+function Hfun(S, E, r, th, pr, pth) {
+  const f = fields(S, r, th), q = S.qt * S.mu;
+  const pit = -E - q * f.At, piph = S.L - q * f.Ap;
+  return 0.5 * (f.gtt * pit * pit + 2 * f.gtp * pit * piph + f.gpp * piph * piph + f.grr * pr * pr + f.gthth * pth * pth);
+}
+
+function flow(S, E, y) {
+  const [r, th, pr, pth] = y, f = fields(S, r, th);
+  const hr = 1e-6 * Math.max(1, r), ht = 1e-6;
+  const dHr = (Hfun(S, E, r + hr, th, pr, pth) - Hfun(S, E, r - hr, th, pr, pth)) / (2 * hr);
+  const dHt = (Hfun(S, E, r, th + ht, pr, pth) - Hfun(S, E, r, th - ht, pr, pth)) / (2 * ht);
+  return [f.grr * pr, f.gthth * pth, -dHr, -dHt];
+}
+
+// RK4 from a stationary point with p_r perturbed; returns samples and the mass-shell drift
+function simulate(S, pt, opts) {
+  const { steps = 20000, h = 0.02, dpr = 1e-3, dpth = 0, every = 4 } = opts || {};
+  let y = [pt.r, pt.theta, dpr, dpth];
+  const E = pt.E, H0 = Hfun(S, E, y[0], y[1], y[2], y[3]);
+  const out = [[y[0], y[1], 0]]; let maxdr = 0, maxdt = 0, drift = 0, ok = true;
+  const add = (a, b, s) => a.map((v, i) => v + s * b[i]);
+  for (let n = 1; n <= steps; n++) {
+    const k1 = flow(S, E, y), k2 = flow(S, E, add(y, k1, h / 2)), k3 = flow(S, E, add(y, k2, h / 2)), k4 = flow(S, E, add(y, k3, h));
+    y = y.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+    if (!y.every(isFinite) || y[0] <= 0) { ok = false; break; }
+    maxdr = Math.max(maxdr, Math.abs(y[0] - pt.r)); maxdt = Math.max(maxdt, Math.abs(y[1] - pt.theta));
+    drift = Math.max(drift, Math.abs(Hfun(S, E, y[0], y[1], y[2], y[3]) - H0));
+    if (n % every === 0) out.push([y[0], y[1], n * h]);
+  }
+  return { samples: out, maxdr, maxdt, drift, ok };
+}
+
+// oblate spheroidal map to the meridional plane
+function toMeridional(a, r, th) { return [Math.sqrt(r * r + a * a) * Math.sin(th), r * Math.cos(th)]; }
+function fromMeridional(a, rho, z) {
+  const t = rho * rho + z * z - a * a, r2 = 0.5 * (t + Math.sqrt(t * t + 4 * a * a * z * z)), r = Math.sqrt(r2);
+  return [r, Math.acos(Math.max(-1, Math.min(1, z / r)))];
+}
+
+if (false && typeof module !== "undefined") module.exports = { makeSystem, Eeff, gradE, hessE, newton, findPoints, simulate, toMeridional, fromMeridional, eig2 };
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const IDS = ["a","Q","P","qt","L","R","rmax"], cv = $("cv"), ctx = cv.getContext("2d");
+let S, pts = [], sel = -1, orbit = null, img = null, view = {};
+const PRESETS = {
+  halo: {a:Math.sqrt(0.6),Q:Math.sqrt(0.95),P:0,qt:-5,L:0.5,R:3,rmax:6},
+  fig4b:{a:Math.sqrt(0.6),Q:Math.sqrt(0.95),P:0,qt:-5,L:1.0,R:3,rmax:6},
+  kerr: {a:0.5,Q:0,P:0,qt:0,L:3.5,R:12,rmax:20},
+  dyon: {a:0,Q:0,P:0.6,qt:-1,L:-4,R:20,rmax:30}};
+function read(){const p={};for(const k of IDS)p[k]=parseFloat($(k).value);return p}
+function label(){for(const k of IDS)$("v"+k).textContent=(+$(k).value).toFixed(k==="qt"||k==="L"?2:3)}
+function viridis(t){t=Math.max(0,Math.min(1,t));const c=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+  const x=t*4,i=Math.min(3,Math.floor(x)),f=x-i;return c[i].map((v,j)=>v+(c[i+1][j]-v)*f)}
+function compute(){
+  label(); const p=read(); S=makeSystem(p);
+  const disc=1-p.a*p.a-p.Q*p.Q-p.P*p.P, rh=disc>=0?1+Math.sqrt(disc):0;
+  const box={rmin:Math.max(0.05,rh*1.02,0.2*0+ (rh?0:0.05)),rmax:p.rmax,tmin:0.03};
+  if(!rh) box.rmin=Math.max(0.15,0.05);
+  pts=findPoints(S,box); sel=-1; orbit=null; fillTable(); verdict(); draw();
+  $("status").innerHTML = (disc>=0?`<span class="warn">Black hole (horizon r&#8330;=${rh.toFixed(3)}); search starts outside it.</span>`:`<span class="ok">Naked singularity (a&sup2;+Q&sup2;+P&sup2;&gt;1).</span>`)
+     + ` ${pts.length} stationary point${pts.length===1?"":"s"} found.`;
+}
+function verdict(){
+  const halo=pts.filter(q=>!q.equatorial&&q.type==="min"&&q.theta<Math.PI/2+1e-9);
+  const eqmin=pts.filter(q=>q.equatorial&&q.type==="min"), haloAny=pts.filter(q=>!q.equatorial);
+  let t;
+  if(halo.length){const q=halo[0];t=`<b class="ok">Stable halo orbit found.</b> A particle with these settings can circle the axis at r &asymp; ${q.r.toFixed(2)}, ${(90-q.theta*180/Math.PI).toFixed(1)}&deg; above the equator plane, and a small push does not make it leave (green dot off the middle line). ${q.E<S.mu?"It is also bound (energy below its rest energy).":"Its energy is above the rest energy, so it is not strictly bound."} By symmetry the mirror point below the plane exists as well.`}
+  else if(haloAny.length){t=`<b class="warn">Off-plane orbits exist, but none is stable.</b> The coloured dots above/below the middle line are circular orbits that tip over when nudged (red/yellow). No halo you could actually keep.`}
+  else if(eqmin.length){t=`<b>Only the ordinary flat orbit.</b> There is a stable circular orbit in the equator plane (r &asymp; ${eqmin[0].r.toFixed(2)}), but no orbit floating above it. Try a smaller L or a different charge q&#771; to look for a halo.`}
+  else if(pts.length){t=`<b class="warn">No stable orbit at all.</b> Only unstable circular orbits exist for these settings: a particle placed there will fall in or fly away.`}
+  else{t=`<b class="warn">No circular orbits in the searched region.</b> Try changing L or q&#771;, or increase the search r<sub>max</sub>.`}
+  $("verdict").innerHTML=t;
+}
+function fillTable(){
+  const tb=$("tbl").tBodies[0]; tb.innerHTML="";
+  const col={min:"#4cc38a",max:"#ff6b6b",saddle:"#f2c14e",degenerate:"#aaa"};
+  pts.forEach((q,i)=>{const tr=document.createElement("tr");tr.dataset.i=i;
+    tr.innerHTML=`<td><span class="dot" style="background:${col[q.type]}"></span></td><td>${q.type}${q.equatorial?" (eq)":" HALO"}</td><td>${q.r.toFixed(4)}</td><td>${(q.theta*180/Math.PI).toFixed(2)}</td><td>${q.E.toFixed(4)}</td>`;
+    tr.onclick=()=>{sel=i;orbit=null;for(const r of tb.rows)r.classList.toggle("sel",+r.dataset.i===i);detail();draw()};tb.appendChild(tr)});
+  if(!pts.length){const tr=document.createElement("tr");tr.innerHTML='<td colspan="5" class="note">none in this box (try other L, q&#771; or a larger r<sub>max</sub>)</td>';tb.appendChild(tr)}
+  detail();
+}
+function detail(){
+  if(sel<0){$("detail").textContent="";return}
+  const q=pts[sel];
+  $("detail").innerHTML=`Hessian eigenvalues of E<sub>eff</sub>: ${q.e1.toExponential(2)}, ${q.e2.toExponential(2)}.<br>`+
+    (q.type==="min"?`<span class="ok">Linearly stable (minimum).</span>`:`<span class="warn">Not a minimum: unstable.</span>`)+
+    ` E ${q.E<S.mu?"&lt; &mu;: bound":"&ge; &mu;: not bound"}.`;
+}
+function draw(){
+  const W=cv.width,H=cv.height,R=+$("R").value,a=S.a; view={R};
+  // canvas: rho in [0,R] -> x (left half is the mirror image rho<0), z in [-R,R] -> y
+  const id=ctx.createImageData(W,H),d=id.data,vals=new Float32Array(W*H);let lo=1e9,hi=-1e9;const samp=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const rho=Math.abs((x/(W-1)*2-1)*R),z=(1-y/(H-1)*2)*R,[r,th]=fromMeridional(a,rho,z);
+    const e=r<0.05?NaN:Eeff(S,r,Math.min(Math.PI-1e-4,Math.max(1e-4,th)));vals[y*W+x]=e;
+    if(isFinite(e)&&((x*7+y*13)%11===0))samp.push(e)}
+  samp.sort((p,q)=>p-q);lo=samp.length?samp[Math.floor(samp.length*0.02)]:0;hi=samp.length?samp[Math.floor(samp.length*0.9)]:1;
+  for(let i=0;i<W*H;i++){const e=vals[i],o=i*4;
+    if(!isFinite(e)){d[o]=36;d[o+1]=38;d[o+2]=44;d[o+3]=255}
+    else{const c=viridis((e-lo)/(hi-lo||1));d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}}
+  ctx.putImageData(id,0,0);
+  const px=(rho,z,mir)=>[W/2+(mir?-1:1)*rho/R*(W/2),H/2-z/R*(H/2)];
+  // axis, ring
+  ctx.strokeStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  if(a>0){const [x,y]=px(a,0,false),[x2]=px(a,0,true);ctx.fillStyle="#fff";for(const xx of [x,x2]){ctx.beginPath();ctx.arc(xx,y,3,0,7);ctx.fill()}}
+  const col={min:"#4cc38a",max:"#ff6b6b",saddle:"#f2c14e",degenerate:"#aaa"};
+  pts.forEach((q,i)=>{const [rho,z]=toMeridional(a,q.r,q.theta);
+    for(const mir of [false,true]){const [x,y]=px(rho,z,mir);ctx.fillStyle=col[q.type];ctx.strokeStyle=i===sel?"#fff":"#000";ctx.lineWidth=i===sel?3:1.5;
+      ctx.beginPath();ctx.arc(x,y,i===sel?9:6,0,7);ctx.fill();ctx.stroke();}});
+  if(orbit){ctx.strokeStyle="#fff";ctx.lineWidth=1.6;ctx.beginPath();
+    orbit.samples.forEach((s,k)=>{const [rho,z]=toMeridional(a,s[0],s[1]),[x,y]=px(rho,z,false);k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+  ctx.fillStyle="rgba(255,255,255,.7)";ctx.font="13px system-ui";ctx.fillText("z",W/2+6,14);ctx.fillText("\u03c1 \u2192",W-46,H/2-6);ctx.fillText("\u2190 \u03c1 (mirror)",8,H/2-6);
+  ctx.fillText(`E_eff from ${lo.toFixed(2)} to ${hi.toFixed(2)}`,8,H-8);
+}
+$("sim").onclick=()=>{if(sel<0){$("orbitinfo").textContent="Select a point in the table first.";return}
+  const q=pts[sel],t0=performance.now();orbit=simulate(S,q,{steps:20000,h:q.type==="min"?0.02:0.02,dpr:1e-3});
+  $("orbitinfo").innerHTML=`Integrated ${orbit.ok?"20000 steps (RK4, h=0.02)":"until the orbit left the domain"} in ${(performance.now()-t0).toFixed(0)} ms: max|&Delta;r|=${orbit.maxdr.toExponential(2)}, max|&Delta;&theta;|=${orbit.maxdt.toExponential(2)}, mass-shell drift ${orbit.drift.toExponential(1)}. `+
+   (q.type==="min"&&orbit.ok&&orbit.maxdr<0.1?'<span class="ok">Stays near the stationary point: stable.</span>':'<span class="warn">Runs away from the stationary point: unstable.</span>');draw()};
+$("clr").onclick=()=>{orbit=null;draw();$("orbitinfo").textContent=""};
+for(const k of IDS)$(k).addEventListener("input",()=>{if(k==="R"){label();draw()}else compute()});
+$("preset").onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;for(const k of IDS)$(k).value=p[k];compute()};
+$("preset").value="halo";for(const k of IDS)$(k).value=PRESETS.halo[k];compute();
+</script></body></html>
