@@ -65,8 +65,13 @@ cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Buil
 ```
 Creates `dist/` with `bin\*.exe`, `configs\`, `python\viz\`. The executables are standalone (no compiler needed to run them), e.g. `dist\bin\orbit.exe dist\configs\orbit_generic.json out.csv`. `dist/` and `build-release/` are git-ignored; each later stage adds its apps to `apps/CMakeLists.txt` `install(TARGETS ...)`.
 
+## Native research GUI (halo_gui)
+`build\gui\halo_gui.exe` (also `dist\bin\halo_gui.exe`): Dear ImGui + ImPlot + GLFW window on the validated core (`gui/compute.hpp` only calls the core; `gui/halo_gui.cpp` draws). Tabs: Landscape (E_eff map in rho-z), Points (table, Newton trace), Confirm (Gauss-Legendre + FFT vs Jacobian), Integrator (rk4/dopri5/gauss_legendre, drift of H/E/L/K, Poincare), Scan (bifurcation over L/q/a/Q/P, all CPU threads), Help. Exports write CSV + JSON sidecar to `data/gui/`; Save/Load config reads the same JSON as `halo`/`orbit`. Headless check: `halo_gui.exe --selftest out.txt` (reference numbers, confirm, all three integrators). `--tab N` opens tab N and starts its computation (used for screenshots). Deps (ImGui v1.91.5, ImPlot v0.16, GLFW 3.4) via FetchContent in `gui/CMakeLists.txt`, user-approved 2026-12-12; `-DHALO_BUILD_GUI=OFF` skips it. Windows/MSVC only so far.
+
 ## Open bugs
 - M8 follow-up: finder gives duplicate roots in flat valleys (hess_eig1 ~ 1e-10, large r); novelty step excludes them. 4 novelty candidates INCONCLUSIVE (Gauss-Legendre solve fails). See docs/validation_log.md.
+
+- GUI lessons (2026-12-12): ImPlot needs an OpenGL >= 3.2 context (vtx offset) or lines beyond 64k vertices silently vanish (GL 3.0 truncated the confirm plot); use a DPI-aware capture (SetProcessDPIAware) or PrintWindow crops the window; a locked workstation gives blank (white) captures; a GUI-subsystem exe does not block PowerShell (use Start-Process -Wait); a VS update can delete cl.exe and VS's bundled Ninja and leave a stale CMakeCache (delete CMakeCache.txt and CMakeFiles, pass -DCMAKE_MAKE_PROGRAM to the winget ninja if VS's is gone).
 
 ## Known risks (PLAN §8)
 - Convention mismatch with Kovář et al. is the top risk. The 2026-12-09 Python prototype with literal parameters (a²=0.6, Q²=0.95, q̃=−5, L=1) gave only an equatorial minimum at r≈1.22 and no halo. Stop and report if it recurs; do not tune parameters.
