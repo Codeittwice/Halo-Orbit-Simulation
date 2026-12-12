@@ -69,3 +69,12 @@ add_subdirectory(tests)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/apps/CMakeLists.txt)
   add_subdirectory(apps)
 endif()
+
+# ---------------------------------------------------------------------------
+# Native research GUI (halo_gui): Dear ImGui + ImPlot + GLFW, fetched like the other dependencies.
+# Turn off with -DHALO_BUILD_GUI=OFF (the physics core and all tests never depend on it).
+# ---------------------------------------------------------------------------
+option(HALO_BUILD_GUI "Build the halo_gui research application" ON)
+if(HALO_BUILD_GUI)
+  add_subdirectory(gui)
+endif()
